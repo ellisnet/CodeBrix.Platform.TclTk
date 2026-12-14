@@ -80,7 +80,7 @@
 
   <ItemGroup>
     <PackageReference Include="CodeBrix.Sqlite.ApacheLicenseForever" Version="1.0.275.125" />
-    <PackageReference Include="CodeBrix.PdfDocuments.MitLicenseForever" Version="1.0.271.1182" />
+    <PackageReference Include="CodeBrix.PdfDocuments.MitLicenseForever" Version="1.0.285.692" />
   </ItemGroup>
 
   <ItemGroup>
