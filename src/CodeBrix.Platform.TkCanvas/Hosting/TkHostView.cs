@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 
 using CodeBrix.Platform.TkCanvas.Events;
-using CodeBrix.Platform.TkCanvas.Rendering;
 using CodeBrix.Platform.TkCanvas.Widgets;
 using CodeBrix.Platform.TkCanvas.Windowing;
 
@@ -10,17 +9,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
-#if !GRAPHICSCORE
-using SkiaSharp.Views.Windows;
-#endif
-
 using XamlCanvas = Microsoft.UI.Xaml.Controls.Canvas;
 
 namespace CodeBrix.Platform.TkCanvas.Hosting;
 
 /// <summary>
 /// The ready-made CodeBrix.Platform host control for a TkCanvas window tree:
-/// one <see cref="SKXamlCanvas"/> owning the whole Tk UI (the plan's §3.1
+/// one drawing surface (<see cref="ITkHostSurface"/>) owning the whole Tk UI (the plan's §3.1
 /// single-control model). It creates the root <see cref="TkWindow"/>, wires
 /// the scheduler to the UI dispatcher (<see cref="TkHostDispatcher"/>), the
 /// clipboard to the OS (<see cref="TkHostClipboard"/>), and the hidden IME
@@ -38,7 +33,7 @@ public sealed class TkHostView : Grid
     private const int DoubleClickMilliseconds = 500;
     private const int DoubleClickSlopPixels = 3;
 
-    private readonly SKXamlCanvas _surface;
+    private readonly ITkHostSurface _surface;
     private readonly XamlCanvas _overlay;
     private readonly TkHostTextInputSink _sink;
     private readonly TkWindow _root;
@@ -67,22 +62,25 @@ public sealed class TkHostView : Grid
         _sink = new TkHostTextInputSink { Tree = _root.Tree };
         _root.Tree.InputSink = _sink;
 
-        _surface = new SKXamlCanvas();
-        _surface.PaintSurface += OnPaintSurface;
+#if PLATFORM_CANVAS_ELEMENT
+        _surface = new TkElementSurface(_root);
+#else
+        _surface = new TkBitmapSurface(_root);
+#endif
 
         _overlay = new XamlCanvas { IsHitTestVisible = false };
         _overlay.Children.Add(_sink.InputElement);
 
-        Children.Add(_surface);
+        Children.Add(_surface.Element);
         Children.Add(_overlay);
 
         Loaded += OnLoaded;
         SizeChanged += OnHostSizeChanged;
 
-        _surface.PointerPressed += OnPointerPressed;
-        _surface.PointerMoved += OnPointerMoved;
-        _surface.PointerReleased += OnPointerReleased;
-        _surface.PointerWheelChanged += OnPointerWheel;
+        _surface.Element.PointerPressed += OnPointerPressed;
+        _surface.Element.PointerMoved += OnPointerMoved;
+        _surface.Element.PointerReleased += OnPointerReleased;
+        _surface.Element.PointerWheelChanged += OnPointerWheel;
     }
 
     /// <summary>The Tk root window (<c>.</c>) — code-built widgets go under this.</summary>
@@ -335,24 +333,13 @@ public sealed class TkHostView : Grid
         _surface.Invalidate();
     }
 
-    private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs args)
-    {
-        // The surface is in display pixels; the Tk tree - like the pointer
-        // positions routed to it - is in the control's own units.
-        if (_surface.Dpi != 1.0)
-        {
-            args.Surface.Canvas.Scale((float)_surface.Dpi);
-        }
-        TkRenderer.Render(_root, args.Surface.Canvas);
-    }
-
     // ------------------------------------------------------------------
     // Pointer routing (keyboard lives on the hidden input element)
     // ------------------------------------------------------------------
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs args)
     {
-        var point = args.GetCurrentPoint(_surface);
+        var point = args.GetCurrentPoint(_surface.Element);
         int x = (int)point.Position.X;
         int y = (int)point.Position.Y;
         int button = ButtonOf(point.Properties.PointerUpdateKind);
@@ -382,7 +369,7 @@ public sealed class TkHostView : Grid
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs args)
     {
-        var point = args.GetCurrentPoint(_surface);
+        var point = args.GetCurrentPoint(_surface.Element);
         _root.Tree.PointerEvent(TkEventType.Motion,
                 (int)point.Position.X, (int)point.Position.Y, 0, Modifiers(args, Tree));
         _root.Tree.Scheduler.UpdateIdleTasks();
@@ -390,7 +377,7 @@ public sealed class TkHostView : Grid
 
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        var point = args.GetCurrentPoint(_surface);
+        var point = args.GetCurrentPoint(_surface.Element);
         int button = ButtonOf(point.Properties.PointerUpdateKind);
         if (button == 0) { button = _lastPressButton; }
         if (button == 0) { button = 1; }
@@ -402,7 +389,7 @@ public sealed class TkHostView : Grid
 
     private void OnPointerWheel(object sender, PointerRoutedEventArgs args)
     {
-        var point = args.GetCurrentPoint(_surface);
+        var point = args.GetCurrentPoint(_surface.Element);
         int delta = point.Properties.MouseWheelDelta;
         _root.Tree.PointerEvent(TkEventType.MouseWheel,
                 (int)point.Position.X, (int)point.Position.Y, 0, Modifiers(args, Tree), delta);

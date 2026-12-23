@@ -182,7 +182,9 @@ THE HOST CONTROL — TkHostView (Hosting)
         string OptionsDatabase             one "pattern value ?priority?"
                                            Tcl list per line (DP); applied
                                            before the declared UI materializes
-        void Invalidate()                  repaint the Skia surface
+        void Invalidate()                  ask for a repaint; from any thread.
+                                           Do not count on it being drawn
+                                           when the call returns
         void RequestUpdate()               UpdateIdleTasks() + repaint —
                                            call after reconfiguring widgets
         ToggleVariable GetGroupVariable(string group)

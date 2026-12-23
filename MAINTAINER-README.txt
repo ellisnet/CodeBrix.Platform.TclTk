@@ -31,14 +31,37 @@ The packages publish together, at ONE shared version, in one event.
 
 TWO FLAVOURS OF TKCANVAS, ONE SET OF SOURCES. The GraphicsCore project has
 the sources of src/CodeBrix.Platform.TkCanvas LINKED into it (never copied)
-and compiles them with the GRAPHICSCORE symbol, which only switches their
-"using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;" — the same SK* API.
+and compiles them with the GRAPHICSCORE symbol, which switches their
+"using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;" — the same SK* API —
+and nothing else.
 A new file that names SK* types needs the same #if GRAPHICSCORE using block
 as its neighbours; never write a type as SkiaSharp.SKxxx. The project's own
-sources are Hosting/SKXamlCanvas.cs and SKPaintSurfaceEventArgs.cs: the XAML
-canvas TkHostView paints on, which the SkiaSharp flavour gets from the
-CodeBrix.Platform.SkiaSharp.Views package. The test projects are paired the
-same way. A change to the shared files is a change to BOTH packages.
+sources, in Hosting/, are what TkHostView paints on (next paragraph). The test
+projects are paired the same way. A change to the shared files is a change to
+BOTH packages.
+
+WHAT TkHostView PAINTS ON is behind the internal ITkHostSurface (shared
+Hosting/): a XAML element that draws the tree, and an Invalidate. The surface
+applies the display scale where its canvas needs it, never the host. Nothing
+may rely on the picture being drawn when Invalidate returns.
+There are two implementations:
+  * TkBitmapSurface (shared Hosting/) over an SKXamlCanvas: CPU drawing into a
+    bitmap, copied on every repaint. BOTH flavours use it today. The SkiaSharp
+    flavour's SKXamlCanvas comes from the CodeBrix.Platform.SkiaSharp.Views
+    package, the GraphicsCore flavour's from its own Hosting/SKXamlCanvas.cs
+    and SKPaintSurfaceEventArgs.cs.
+  * TkElementSurface (GraphicsCore flavour's Hosting/): an SKCanvasElement of
+    CodeBrix.Platform, which hands it the canvas of the window's own renderer
+    — the GPU where the window is drawn with it, no bitmap and no copy, drawn
+    with the next frame. While a layout pass is waiting it shows its last
+    picture again instead of a half-changed tree. It is NOT compiled by
+    default: the
+    CodeBrix.Platform package referenced today has no such element.
+The GraphicsCore project's TkCanvasUsePlatformCanvasElement property (default
+false) selects between them; true compiles TkElementSurface INSTEAD OF the
+bitmap canvas and defines PLATFORM_CANVAS_ELEMENT. It takes a CodeBrix.Platform
+package that has CodeBrix.Platform.UI.Graphics.SKCanvasElement. The comment at
+the property lists the steps for the day that package is published.
 
 THE SKIASHARP TKCANVAS PROJECTS ARE COMMENTED OUT OF THE ROOT .slnx, on
 purpose: src/CodeBrix.Platform.TkCanvas and its .Tests are not built or tested

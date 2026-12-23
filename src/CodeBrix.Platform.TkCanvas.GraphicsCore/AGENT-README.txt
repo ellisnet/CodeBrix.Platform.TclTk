@@ -207,7 +207,9 @@ THE HOST CONTROL — TkHostView (Hosting)
         string OptionsDatabase             one "pattern value ?priority?"
                                            Tcl list per line (DP); applied
                                            before the declared UI materializes
-        void Invalidate()                  repaint the Skia surface
+        void Invalidate()                  ask for a repaint; from any thread.
+                                           Do not count on it being drawn
+                                           when the call returns
         void RequestUpdate()               UpdateIdleTasks() + repaint —
                                            call after reconfiguring widgets
         ToggleVariable GetGroupVariable(string group)
@@ -223,6 +225,10 @@ element (entry/text typing and IME), the OS clipboard bridge, the dispatcher
 bridge for "after" timers and the synchronous "update" flush, and the
 host-resize pipeline (root geometry follows the control; pack/grid re-run;
 overlays re-clamp).
+
+TkHostView draws on the CPU, into a bitmap the size of the control in display
+pixels that is copied on every repaint. Headless drawing (TkRenderer) goes to
+whatever SKCanvas you pass.
 
 WINDOWS — TkWindow, TkLayout (Windowing)
 ----------------------------------------

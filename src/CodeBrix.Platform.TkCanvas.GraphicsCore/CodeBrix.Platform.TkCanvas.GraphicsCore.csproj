@@ -11,11 +11,42 @@
       GRAPHICSCORE selects the CodeBrix.GraphicsCore stack in the shared (linked) sources: their
       SkiaSharp using directives switch to CodeBrix.GraphicsCore.Skia, which has the same SK* types
       (the same names and members). Nothing else in the sources depends on it.
+      (PLATFORM_CANVAS_ELEMENT is the other symbol the shared sources know - see
+      TkCanvasUsePlatformCanvasElement below.)
 
       TclTkExtraDefines: extra symbols for diagnostic builds only (e.g. PERFORMANCE_DIAGNOSIS
       via -p:TclTkExtraDefines=PERFORMANCE_DIAGNOSIS); empty for normal and shipped builds.
     -->
     <DefineConstants>$(DefineConstants);GRAPHICSCORE;$(TclTkExtraDefines)</DefineConstants>
+  </PropertyGroup>
+
+  <!--
+    TkCanvasUsePlatformCanvasElement: what TkHostView draws on.
+
+      false (the default)  A CPU bitmap of this library's own (Hosting/SKXamlCanvas.cs), copied into
+                           a XAML bitmap on every repaint. Works with every published
+                           CodeBrix.Platform.
+      true                 The canvas CodeBrix.Platform hands to an SKCanvasElement
+                           (Hosting/TkElementSurface.cs): the window's own renderer, so the GPU when
+                           the window is drawn with it, and no copy. The bitmap canvas is not
+                           compiled. Needs a CodeBrix.Platform package that has
+                           CodeBrix.Platform.UI.Graphics.SKCanvasElement on CodeBrix.GraphicsCore
+                           types; 1.0.291.1177 does not have it, so the build fails with it.
+
+    THE DAY THE CODEBRIX.PLATFORM WITH THAT ELEMENT IS PUBLISHED:
+      1. Set the CodeBrix.Platform.ApacheLicenseForever version below to it, and the
+         CodeBrix.GraphicsCore version here and in the .Tests project to at least the one it
+         depends on.
+      2. Change the default below from false to true.
+      3. Build, and run CodeBrix.Platform.TkCanvas.GraphicsCore.Tests.
+      4. Delete Hosting/SKXamlCanvas.cs and Hosting/SKPaintSurfaceEventArgs.cs from THIS project.
+         Keep the shared CodeBrix.Platform.TkCanvas/Hosting/TkBitmapSurface.cs, which the SkiaSharp
+         flavour uses, and its exclusion below.
+      5. Bring this package's AGENT-README.txt and MAINTAINER-README.txt up to date.
+  -->
+  <PropertyGroup>
+    <TkCanvasUsePlatformCanvasElement Condition="'$(TkCanvasUsePlatformCanvasElement)' == ''">false</TkCanvasUsePlatformCanvasElement>
+    <DefineConstants Condition="'$(TkCanvasUsePlatformCanvasElement)' == 'true'">$(DefineConstants);PLATFORM_CANVAS_ELEMENT</DefineConstants>
   </PropertyGroup>
 
   <!--
@@ -55,12 +86,22 @@
 
   <!--
     The library is compiled from the SAME source files as CodeBrix.Platform.TkCanvas - linked, not
-    copied - so there is one copy of that code in the repository. The one source file of this
-    project's own is Hosting/SKXamlCanvas.cs, the XAML canvas TkHostView paints on (the other
-    flavour gets that control from the CodeBrix.Platform.SkiaSharp.Views package).
+    copied - so there is one copy of that code in the repository. This project's own
+    sources are in Hosting/: the XAML canvas TkHostView paints on (the other flavour gets that
+    control from the CodeBrix.Platform.SkiaSharp.Views package) and the surface that replaces it.
+    TkCanvasUsePlatformCanvasElement (above) selects which of the two is compiled.
   -->
   <ItemGroup>
     <Compile Include="..\CodeBrix.Platform.TkCanvas\**\*.cs" Exclude="..\CodeBrix.Platform.TkCanvas\bin\**;..\CodeBrix.Platform.TkCanvas\obj\**" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TkCanvasUsePlatformCanvasElement)' == 'true'">
+    <Compile Remove="..\CodeBrix.Platform.TkCanvas\Hosting\TkBitmapSurface.cs" />
+    <Compile Remove="Hosting\SKXamlCanvas.cs;Hosting\SKPaintSurfaceEventArgs.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TkCanvasUsePlatformCanvasElement)' != 'true'">
+    <Compile Remove="Hosting\TkElementSurface.cs" />
   </ItemGroup>
 
   <ItemGroup>
