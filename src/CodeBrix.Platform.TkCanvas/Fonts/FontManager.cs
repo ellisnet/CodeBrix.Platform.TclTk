@@ -4,7 +4,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Fonts;
 

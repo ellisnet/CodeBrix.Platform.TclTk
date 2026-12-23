@@ -3,7 +3,11 @@ using System.IO;
 
 using CodeBrix.Platform.TkCanvas.Fonts;
 using SilverAssertions;
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 using Xunit;
 
 namespace CodeBrix.Platform.TkCanvas.Tests;

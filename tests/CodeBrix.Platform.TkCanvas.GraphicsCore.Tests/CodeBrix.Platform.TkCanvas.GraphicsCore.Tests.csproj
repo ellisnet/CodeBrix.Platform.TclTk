@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- The linked sources keep the namespaces of the canonical suite. -->
+    <RootNamespace>CodeBrix.Platform.TkCanvas.Tests</RootNamespace>
+    <!--
+      GRAPHICSCORE selects the CodeBrix.GraphicsCore stack in the linked test sources, exactly as it
+      does in the library sources - see src/CodeBrix.Platform.TkCanvas.GraphicsCore.
+    -->
+    <DefineConstants>$(DefineConstants);GRAPHICSCORE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
+    <!--
+      The native libraries: every CodeBrix.GraphicsCore platform package, so the suite runs on each
+      platform CodeBrix.GraphicsCore has natives for. Keep the versions in step with the library's
+      CodeBrix.GraphicsCore pin.
+    -->
+    <PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.LinuxRiscv64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.MacOSArm64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.MacOSX64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.WindowsX64.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.WindowsArm64.ApacheLicenseForever" Version="1.0.355.1098" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CodeBrix.Platform.TkCanvas.GraphicsCore\CodeBrix.Platform.TkCanvas.GraphicsCore.csproj" />
+  </ItemGroup>
+
+  <!--
+    The canonical suite's complete source, compiled again - linked, not copied - against the
+    GraphicsCore flavour, so it must satisfy the same guarantees. Its fixtures land at the same
+    relative paths (the tests resolve them via AppContext.BaseDirectory), and its xunit.runner.json
+    and AssemblyInfo.cs keep the run strictly sequential, as the interpreters require.
+
+    GraphicsCore/ holds this suite's OWN tests (not linked anywhere).
+  -->
+  <ItemGroup>
+    <Compile Include="..\CodeBrix.Platform.TkCanvas.Tests\**\*.cs" Exclude="..\CodeBrix.Platform.TkCanvas.Tests\bin\**;..\CodeBrix.Platform.TkCanvas.Tests\obj\**" LinkBase="Shared" />
+    <None Include="..\CodeBrix.Platform.TkCanvas.Tests\xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\CodeBrix.Platform.TkCanvas.Tests\Assets\**\*" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

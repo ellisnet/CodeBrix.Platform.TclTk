@@ -8,7 +8,11 @@ using CodeBrix.Platform.TkCanvas.Menus;
 using CodeBrix.Platform.TkCanvas.Widgets;
 using CodeBrix.Platform.TkCanvas.Windowing;
 using SilverAssertions;
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 using Xunit;
 
 namespace CodeBrix.Platform.TkCanvas.Tests;

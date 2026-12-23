@@ -6,6 +6,12 @@ using CodeBrix.Platform.TkCanvas.Windowing;
 using SilverAssertions;
 using Xunit;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
+using SkiaSharp;
+#endif
+
 namespace CodeBrix.Platform.TkCanvas.Tests;
 
 /// <summary>
@@ -132,7 +138,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI bar = overlay.TitleBarRect;
+        SKRectI bar = overlay.TitleBarRect;
         int grabX = bar.Left + 10;
         int grabY = bar.Top + 5;
 
@@ -159,7 +165,7 @@ public class WindowManagerTests
             return DispatchResult.Continue;
         });
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI bar = overlay.TitleBarRect;
+        SKRectI bar = overlay.TitleBarRect;
 
         //Act (title-bar press is a WM interaction; content press is Tk's)
         root.Tree.PointerEvent(TkEventType.ButtonPress, bar.Left + 10, bar.Top + 5, 1);
@@ -177,7 +183,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI close = overlay.CloseBoxRect;
+        SKRectI close = overlay.CloseBoxRect;
 
         //Act (no subscriber: the toolkit destroys the toplevel)
         root.Tree.PointerEvent(TkEventType.ButtonPress,
@@ -229,7 +235,7 @@ public class WindowManagerTests
 
         //Assert (the frame fits inside the new bounds)
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
         (frame.Right <= 200).Should().BeTrue();
         (frame.Bottom <= 150).Should().BeTrue();
         (frame.Left >= 0).Should().BeTrue();
@@ -267,8 +273,8 @@ public class WindowManagerTests
 
         //Assert
         OverlayState overlay = wm.GetOverlay(tip);
-        overlay.TitleBarRect.Should().Be(SkiaSharp.SKRectI.Empty);
-        overlay.CloseBoxRect.Should().Be(SkiaSharp.SKRectI.Empty);
+        overlay.TitleBarRect.Should().Be(SKRectI.Empty);
+        overlay.CloseBoxRect.Should().Be(SKRectI.Empty);
     }
 
     [Fact]
@@ -328,7 +334,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act
         Drag(root, frame.Right - 2, frame.Top + 30, 30, 0);
@@ -348,7 +354,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act
         Drag(root, frame.Right - 2, frame.Bottom - 2, 20, 15);
@@ -367,7 +373,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act — left edge outwards by 20, then the top edge (the first pixels
         //  of the title bar) upwards by 10.
@@ -390,7 +396,7 @@ public class WindowManagerTests
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         root.Tree.WindowManager.SetResizable(dialog, false, true);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act — a right-edge drag is inert; a bottom-edge drag still works.
         Drag(root, frame.Right - 2, frame.Top + 30, 30, 0);
@@ -412,7 +418,7 @@ public class WindowManagerTests
         root.Tree.WindowManager.SetMinSize(dialog, 80, 40);
         root.Tree.WindowManager.SetMaxSize(dialog, 150, 90);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act — shrink far past the minimum, then grow far past the maximum.
         Drag(root, frame.Right - 2, frame.Bottom - 2, -70, -50);
@@ -435,7 +441,7 @@ public class WindowManagerTests
         TkWindow root = CreateRoot();
         TkWindow dialog = CreateDialog(root, "dlg", 100, 60, 50, 50);
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
         WindowManager wm = root.Tree.WindowManager;
 
         //Act / Assert
@@ -459,7 +465,7 @@ public class WindowManagerTests
             return DispatchResult.Continue;
         });
         OverlayState overlay = root.Tree.WindowManager.GetOverlay(dialog);
-        SkiaSharp.SKRectI frame = overlay.FrameRect;
+        SKRectI frame = overlay.FrameRect;
 
         //Act
         Drag(root, frame.Right - 2, frame.Bottom - 2, 10, 10);

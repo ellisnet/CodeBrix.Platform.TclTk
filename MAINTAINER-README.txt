@@ -5,7 +5,7 @@ Notes for people and agents MAINTAINING this repository — not for package cons
 
 PURPOSE AND SCOPE
 =================
-This repository produces a three-package family for running Tcl — and
+This repository produces a package family for running Tcl — and
 classic Tk user interfaces — inside .NET / CodeBrix.Platform applications.
 The packages publish together, at ONE shared version, in one event.
 
@@ -14,6 +14,9 @@ The packages publish together, at ONE shared version, in one event.
   CodeBrix.Platform.TclTk.BsdLicenseForever          src/CodeBrix.Platform.TclTk          AGENT-README.txt (repo root)
   CodeBrix.Platform.TclTk.Extras.BsdLicenseForever   src/CodeBrix.Platform.TclTk.Extras   src/CodeBrix.Platform.TclTk.Extras/AGENT-README.txt
   CodeBrix.Platform.TkCanvas.BsdLicenseForever       src/CodeBrix.Platform.TkCanvas       src/CodeBrix.Platform.TkCanvas/AGENT-README.txt
+  CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever
+                                                     src/CodeBrix.Platform.TkCanvas.GraphicsCore
+                                                                                          src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt
 
   * .TclTk    — the managed Tcl interpreter (ported engine; BSD-2-Clause,
                 Tcl-licensed half disclosed in THIRD-PARTY-NOTICES.txt).
@@ -23,13 +26,32 @@ The packages publish together, at ONE shared version, in one event.
   * .TkCanvas — original CodeBrix code: the Tk widget toolkit on SkiaSharp,
                 the CodeBrix.Platform host control, and the Tcl command
                 bridge (BSD-2-Clause).
+  * .TkCanvas.GraphicsCore — the same toolkit on CodeBrix.GraphicsCore, with
+                no SkiaSharp anywhere in its dependencies (BSD-2-Clause).
+
+TWO FLAVOURS OF TKCANVAS, ONE SET OF SOURCES. The GraphicsCore project has
+the sources of src/CodeBrix.Platform.TkCanvas LINKED into it (never copied)
+and compiles them with the GRAPHICSCORE symbol, which only switches their
+"using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;" — the same SK* API.
+A new file that names SK* types needs the same #if GRAPHICSCORE using block
+as its neighbours; never write a type as SkiaSharp.SKxxx. The project's own
+sources are Hosting/SKXamlCanvas.cs and SKPaintSurfaceEventArgs.cs: the XAML
+canvas TkHostView paints on, which the SkiaSharp flavour gets from the
+CodeBrix.Platform.SkiaSharp.Views package. The test projects are paired the
+same way. A change to the shared files is a change to BOTH packages.
+
+THE SKIASHARP TKCANVAS PROJECTS ARE COMMENTED OUT OF THE ROOT .slnx, on
+purpose: src/CodeBrix.Platform.TkCanvas and its .Tests are not built or tested
+with the solution. The folders must stay — they are where the shared sources,
+tests and fixtures live. Leave the .slnx lines commented out.
 
 README-INDEX.txt maps every README file in the repository.
 
 REPOSITORY LAYOUT
 =================
-    CodeBrix.Platform.TclTk.slnx     the solution: three src projects, three
-                                     test projects under /Tests/, and the
+    CodeBrix.Platform.TclTk.slnx     the solution: the src projects, the test
+                                     projects under /Tests/ (see the note on
+                                     the commented-out pair above), and the
                                      "Solution Items" folder — the authored docs
                                      plus the build config: .gitignore,
                                      AGENT-README.txt, EXTRAS-README.txt,
@@ -56,6 +78,9 @@ REPOSITORY LAYOUT
     src/CodeBrix.Platform.TkCanvas/  Canvas/, Events/, Hosting/, Layout/,
                                      Widgets/, Windowing/, Xaml/, Tcl/ (the
                                      command bridge), Theming, Fonts, Images
+    src/CodeBrix.Platform.TkCanvas.GraphicsCore/  the GraphicsCore flavour:
+                                     project file, AGENT-README.txt and its
+                                     own Hosting/ files; the rest is linked
     tests/CodeBrix.Platform.TclTk.Tests/         interpreter tests
     tests/CodeBrix.Platform.TclTk.Extras.Tests/  sqlite3 / pdf4tcl / .drn
                                      compatibility tests; Assets/ holds
@@ -65,6 +90,11 @@ REPOSITORY LAYOUT
                                      ThemingOracle,Images} hold the vendored
                                      oracle fixtures; Oracle/ holds the
                                      scenario parsers
+    tests/CodeBrix.Platform.TkCanvas.GraphicsCore.Tests/  the same suite and
+                                     fixtures, linked, against the
+                                     GraphicsCore flavour; GraphicsCore/
+                                     holds its own tests (no SkiaSharp in
+                                     the references or the output)
     samples/DRAKON.Brix/             reference consumer application (see
                                      EXTRAS-README.txt)
     samples/TkCanvas_Testing/        XAML-declared Tk UI smoke app (see
@@ -73,7 +103,7 @@ REPOSITORY LAYOUT
                                      EXTRAS-README.txt)
     Every packable project sits under the case-sensitive src/ folder; tests
     under tests/; samples under samples/. The root carries
-    icon-codebrix-128.png, which all three packages embed as PackageIcon.
+    icon-codebrix-128.png, which every package embeds as PackageIcon.
 
 BUILDING
 ========
@@ -128,9 +158,14 @@ BUILDING
     CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever and three font
     packages — CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever,
     CodeBrix.Platform.Fonts.Roboto.OflLicenseForever and
-    CodeBrix.Platform.Fonts.Merriweather.OflLicenseForever. Keep the
-    SkiaSharp pin in step with the CodeBrix.Platform Skia runtime heads so
-    consuming apps never see a SkiaSharp diamond conflict.
+    CodeBrix.Platform.Fonts.Merriweather.OflLicenseForever. Its SkiaSharp
+    pin follows the CodeBrix family's, not CodeBrix.Platform's; while the two
+    differ, CodeBrix.Platform's build check (UNOB0002) rejects the project.
+    .TkCanvas.GraphicsCore references the same packages with
+    CodeBrix.GraphicsCore.ApacheLicenseForever in place of the two SkiaSharp
+    ones. Keep the versions the two projects share in step, and the
+    CodeBrix.GraphicsCore platform packages in its test project in step with
+    its CodeBrix.GraphicsCore pin.
   * PACKAGED FONTS ONLY, and the three references are load-bearing.
     .TkCanvas renders every glyph from the font files those packages ship
     and never from an operating-system font, so a Tk program measures and
@@ -163,12 +198,14 @@ TESTING
     version. Do not delete it — without it the current SDK discovers no
     tests in these projects and reports success on zero tests. It is a
     Solution Items entry so it stays visible in the IDE.
-  * The three test projects reference Microsoft.NET.Test.Sdk, xunit.v3,
-    xunit.runner.visualstudio and SilverAssertions only. No coverage
+  * The test projects reference Microsoft.NET.Test.Sdk, xunit.v3,
+    xunit.runner.visualstudio and SilverAssertions, plus the native
+    libraries the TkCanvas suites draw with (SkiaSharp.NativeAssets.Linux,
+    or the CodeBrix.GraphicsCore platform packages). No coverage
     collector package is referenced; there is no coverage step in this
     repo.
-  * xUnit v3 + SilverAssertions ("x.Should()...") in all three test
-    projects; xunit.runner.json in each sets parallelizeTestCollections
+  * xUnit v3 + SilverAssertions ("x.Should()...") in every test
+    project; xunit.runner.json in each sets parallelizeTestCollections
     = false, parallelizeAssembly = false, maxParallelThreads = 1. The
     ported engine keeps heavy process-global state, so tests MUST run
     strictly sequentially — concurrent interpreter creation races/crashes.
@@ -222,19 +259,19 @@ TESTING
 
 PACKAGING AND PUBLISHING
 ========================
-  * GeneratePackageOnBuild=true in all three packable projects; every
+  * GeneratePackageOnBuild=true in every packable project; every
     build produces a fresh .nupkg.
-  * Version scheme (all three projects): date-stamped, auto-incrementing
+  * Version scheme (every project): date-stamped, auto-incrementing
     1.<x>.<y>.<z> derived from UTC now — x = whole years since
     _VersionBaseYear (2026), y = day of year (1-based), z = minute of day
     (0..1439). Strictly increasing over time; NOT SemVer (major pinned to
     1, minor encodes the year). Two builds in the same UTC minute produce
     the same version — never publish two packages from within one minute.
     To re-baseline the minor number change _VersionBaseYear.
-  * FAMILY SHIP RULE: .TclTk, .Extras and .TkCanvas publish together at
+  * FAMILY SHIP RULE: the packages of this repository publish together at
     ONE shared version in ONE event. Because the minute field can drift
     across projects built in different UTC minutes, the pack/publish
-    driver must stamp all three with the same version. Spot-check the
+    driver must stamp them all with the same version. Spot-check the
     packed DLL versions before pushing.
   * What ships in each nupkg: the assembly, icon-codebrix-128.png,
     README.md (PackageReadmeFile), THIRD-PARTY-NOTICES.txt, and the
@@ -242,8 +279,12 @@ PACKAGING AND PUBLISHING
       - .TclTk packs the repo-root AGENT-README.txt.
       - .Extras packs src/CodeBrix.Platform.TclTk.Extras/AGENT-README.txt.
       - .TkCanvas packs src/CodeBrix.Platform.TkCanvas/AGENT-README.txt.
+      - .TkCanvas.GraphicsCore packs
+        src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt. The
+        two TkCanvas files describe one API: a change to one belongs in
+        the other.
     Keep each AGENT-README about exactly its own package; the root file
-    carries only a catalogue line for the other two.
+    carries only a catalogue line for each of the others.
   * .TkCanvas ALSO packs an MSBuild file:
     src/CodeBrix.Platform.TkCanvas/buildTransitive/net10.0/
     CodeBrix.Platform.TkCanvas.BsdLicenseForever.targets, packed to
@@ -258,8 +299,10 @@ PACKAGING AND PUBLISHING
     pipeline produces. Consumers opt out with
     <CodeBrixTkCanvasDisableFontCopy>true</CodeBrixTkCanvasDisableFontCopy>.
     Keep this file in step with the equivalent target in
-    CodeBrix.PdfDocCreate.Html2Pdf.
-  * License metadata: ALL THREE declare plain BSD-2-Clause, matching their
+    CodeBrix.PdfDocCreate.Html2Pdf. .TkCanvas.GraphicsCore packs the same
+    file renamed after its own package id — NuGet imports it only under
+    that name.
+  * License metadata: ALL OF THEM declare plain BSD-2-Clause, matching their
     .BsdLicenseForever package ids. .TclTk additionally PREPENDS the upstream
     attribution to the family copyright line (the upstream license requires
     the original notice to travel with derivatives) and discloses the
@@ -270,7 +313,7 @@ PACKAGING AND PUBLISHING
     only when every SPDX identifier in it is OSI- or FSF-approved, and "TCL"
     is not, so the push is rejected with "Unsupported licenses: TCL". The
     alternative is a <PackageLicenseFile>; we chose the expression.
-    PackageRequireLicenseAcceptance is on for all three.
+    PackageRequireLicenseAcceptance is on for all of them.
   * PackageProjectUrl / RepositoryUrl:
     https://github.com/ellisnet/CodeBrix.Platform.TclTk
 

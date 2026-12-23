@@ -10,7 +10,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
+#if !GRAPHICSCORE
 using SkiaSharp.Views.Windows;
+#endif
 
 using XamlCanvas = Microsoft.UI.Xaml.Controls.Canvas;
 
@@ -335,6 +337,12 @@ public sealed class TkHostView : Grid
 
     private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs args)
     {
+        // The surface is in display pixels; the Tk tree - like the pointer
+        // positions routed to it - is in the control's own units.
+        if (_surface.Dpi != 1.0)
+        {
+            args.Surface.Canvas.Scale((float)_surface.Dpi);
+        }
         TkRenderer.Render(_root, args.Surface.Canvas);
     }
 

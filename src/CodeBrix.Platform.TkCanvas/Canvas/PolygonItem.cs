@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Canvas;
 

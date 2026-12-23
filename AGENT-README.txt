@@ -43,7 +43,11 @@ Sibling packages built from the same repository (each has its own file):
     control and a Tcl command bridge ("button", "pack", "canvas", ...) so
     unmodified Tcl/Tk programs run on this interpreter. See
     src/CodeBrix.Platform.TkCanvas/AGENT-README.txt.
-The three packages publish together; reference only what you need. The
+  * CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the same Tk
+    toolkit on CodeBrix.GraphicsCore, with no SkiaSharp dependency. Reference
+    one of the two TkCanvas packages, never both. See
+    src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt.
+The packages publish together; reference only what you need. The
 interpreter alone is GUI-free.
 
 INSTALLATION

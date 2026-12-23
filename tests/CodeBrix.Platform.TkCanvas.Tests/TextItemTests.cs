@@ -6,6 +6,12 @@ using CodeBrix.Platform.TkCanvas.Windowing;
 using SilverAssertions;
 using Xunit;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
+using SkiaSharp;
+#endif
+
 namespace CodeBrix.Platform.TkCanvas.Tests;
 
 /// <summary>
@@ -40,7 +46,7 @@ public class TextItemTests
         });
 
         //Act
-        SkiaSharp.SKRectI? box = canvas.BBox(id.ToString());
+        SKRectI? box = canvas.BBox(id.ToString());
 
         //Assert
         var fonts = root.Tree.Fonts;
@@ -70,8 +76,8 @@ public class TextItemTests
         });
 
         //Act
-        SkiaSharp.SKRectI nwBox = canvas.BBox(nw.ToString()).Value;
-        SkiaSharp.SKRectI centerBox = canvas.BBox(centered.ToString()).Value;
+        SKRectI nwBox = canvas.BBox(nw.ToString()).Value;
+        SKRectI centerBox = canvas.BBox(centered.ToString()).Value;
 
         //Assert (the centered box straddles the anchor point)
         centerBox.Left.Should().BeLessThan(0);
@@ -99,7 +105,7 @@ public class TextItemTests
         item.Lines.Should().Equal(new[] { "one", "two", "three" });
         var fonts = root.Tree.Fonts;
         int lineHeight = fonts.Metrics(fonts.Parse("")).LineSpace;
-        SkiaSharp.SKRectI box = canvas.BBox(id.ToString()).Value;
+        SKRectI box = canvas.BBox(id.ToString()).Value;
         (box.Bottom - box.Top).Should().Be(3 * lineHeight);
     }
 

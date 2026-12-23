@@ -4,6 +4,12 @@ using CodeBrix.Platform.TkCanvas.Events;
 using CodeBrix.Platform.TkCanvas.Overlay;
 using CodeBrix.Platform.TkCanvas.Windowing;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
+using SkiaSharp;
+#endif
+
 namespace CodeBrix.Platform.TkCanvas.Menus;
 
 /// <summary>
@@ -120,7 +126,7 @@ public sealed class MenuManager
         MenuEntry entry = _menubar.Entries[index];
         if (entry.Submenu == null) { return; }
 
-        SkiaSharp.SKRectI r = _menubar.EntryRect(index);
+        SKRectI r = _menubar.EntryRect(index);
         int rootX = _menubar.Window.X + r.Left;
         int rootY = _menubar.Window.Y + r.Bottom;
         PostAt(entry.Submenu, rootX, rootY);
@@ -136,7 +142,7 @@ public sealed class MenuManager
         if (postedIndex + 1 < _posted.Count && _posted[postedIndex + 1] == entry.Submenu) { return; }
         CloseDeeperThan(postedIndex);
 
-        SkiaSharp.SKRectI r = parent.EntryRect(entryIndex);
+        SKRectI r = parent.EntryRect(entryIndex);
         int rootX = parent.Window.X + r.Right;
         int rootY = parent.Window.Y + r.Top;
         PostAt(entry.Submenu, rootX, rootY);

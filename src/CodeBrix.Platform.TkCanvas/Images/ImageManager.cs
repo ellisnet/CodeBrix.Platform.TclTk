@@ -7,7 +7,11 @@ using CodeBrix.Platform.TkCanvas.Events;
 using CodeBrix.Platform.TkCanvas.Rendering;
 using CodeBrix.Platform.TkCanvas.Windowing;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Images;
 

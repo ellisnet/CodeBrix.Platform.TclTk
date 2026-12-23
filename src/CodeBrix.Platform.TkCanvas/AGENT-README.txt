@@ -32,6 +32,11 @@ byte-for-byte against real Tk 8.6.16 (wish) fixtures. Target: .NET 10 or
 later. The result looks and behaves like classic Tk identically on every
 platform because nothing native is involved.
 
+The same toolkit on CodeBrix.GraphicsCore instead of SkiaSharp is the package
+CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever (its own
+AGENT-README): the identical API in the same namespaces. The two are EITHER/OR
+alternatives — an application references exactly one of them, never both.
+
 INSTALLATION
 ============
     dotnet add package CodeBrix.Platform.TkCanvas.BsdLicenseForever
@@ -77,8 +82,8 @@ with exactly one platform head package (for example
 CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever for Linux X11) — see
 MINIMUM VIABLE PROJECT. Headless/offscreen use (render into any SKCanvas,
 drive input synthetically) never touches the UI stack at runtime. Do not add
-a second SkiaSharp package reference; this package pins the SkiaSharp line
-the CodeBrix.Platform Skia heads use.
+a second SkiaSharp package reference; this package brings the SkiaSharp it is
+built with.
 
 The PackageId carries a license suffix; the code namespace does not.
 

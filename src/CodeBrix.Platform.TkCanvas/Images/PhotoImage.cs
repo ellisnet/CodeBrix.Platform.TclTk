@@ -5,7 +5,11 @@ using System.Text;
 
 using CodeBrix.Platform.TkCanvas.Canvas;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Images;
 

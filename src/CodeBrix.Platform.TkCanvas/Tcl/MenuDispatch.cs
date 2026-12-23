@@ -4,7 +4,11 @@ using System.Globalization;
 
 using CodeBrix.Platform.TkCanvas.Menus;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Tcl;
 

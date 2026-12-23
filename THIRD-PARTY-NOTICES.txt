@@ -5,7 +5,8 @@ Tcl scripting language for .NET. It is a port (source-derivative) of the Eagle
 project by Joe Mistachkin and the Eagle Development Team; the CodeBrix.Platform.TclTk
 assembly incorporates source code derived from that project. The companion
 CodeBrix.Platform.TkCanvas library is a managed implementation of the Tk toolkit's
-behavior, and CodeBrix.Platform.TclTk.Extras provides managed implementations of
+behavior (CodeBrix.Platform.TkCanvas.GraphicsCore is the same library, compiled
+from the same source files), and CodeBrix.Platform.TclTk.Extras provides managed implementations of
 the "sqlite3" (tclsqlite) and "pdf4tcl" Tcl command surfaces.
 
 This file is the one-stop shop for the license and provenance information of ALL
@@ -142,9 +143,9 @@ copyright notices and license terms.
         Tk's observed behavior and are treated as Tk-derived data.
 
     To be good citizens, we treat CodeBrix.Platform.TclTk,
-    CodeBrix.Platform.TclTk.Extras, and CodeBrix.Platform.TkCanvas as derived
-    works of Tcl and Tk, and we reproduce the Tcl/Tk license below. The
-    reference Tcl distribution is copyrighted by the Regents of the University
+    CodeBrix.Platform.TclTk.Extras, and CodeBrix.Platform.TkCanvas (with its
+    .GraphicsCore flavour) as derived works of Tcl and Tk, and we reproduce the
+    Tcl/Tk license below. The reference Tcl distribution is copyrighted by the Regents of the University
     of California, Sun Microsystems, Inc., Scriptics Corporation, and other
     parties; the reference Tk distribution is copyrighted by the Regents of the
     University of California, Sun Microsystems, Inc., and other parties. Both

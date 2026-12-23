@@ -23,6 +23,9 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
       CodeBrix.Platform.TkCanvas.BsdLicenseForever — the classic Tk widget
       toolkit on SkiaSharp: XAML and code-built UIs in a TkHostView, and
       the Tcl command bridge that runs unmodified Tcl/Tk programs.
+  src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt
+      CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the same
+      Tk widget toolkit on CodeBrix.GraphicsCore instead of SkiaSharp.
 
 MAINTAINER AND EXTRAS
 ---------------------
@@ -38,6 +41,6 @@ GENERAL
   README-INDEX.txt
       This file.
   THIRD-PARTY-NOTICES.txt
-      What came from where, and under which licences. Ships inside all three
-      NuGet packages.
+      What came from where, and under which licences. Ships inside every
+      NuGet package.
 ================================================================================

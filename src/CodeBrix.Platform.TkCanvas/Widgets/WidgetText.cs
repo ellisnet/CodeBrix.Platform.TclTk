@@ -3,7 +3,11 @@ using System.Collections.Generic;
 
 using CodeBrix.Platform.TkCanvas.Fonts;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
 using SkiaSharp;
+#endif
 
 namespace CodeBrix.Platform.TkCanvas.Widgets;
 

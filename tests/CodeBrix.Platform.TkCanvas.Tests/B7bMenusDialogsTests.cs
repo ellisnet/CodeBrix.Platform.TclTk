@@ -9,6 +9,12 @@ using CodeBrix.Platform.TkCanvas.Windowing;
 using SilverAssertions;
 using Xunit;
 
+#if GRAPHICSCORE
+using CodeBrix.GraphicsCore.Skia;
+#else
+using SkiaSharp;
+#endif
+
 namespace CodeBrix.Platform.TkCanvas.Tests;
 
 /// <summary>
@@ -28,7 +34,7 @@ public class B7bMenusDialogsTests
 
     private static void Point(MenuWidget menu, int entry, out int x, out int y)
     {
-        SkiaSharp.SKRectI r = menu.EntryRect(entry);
+        SKRectI r = menu.EntryRect(entry);
         x = menu.Window.X + r.Left + 4;
         y = menu.Window.Y + (r.Top + r.Bottom) / 2;
     }
@@ -154,7 +160,7 @@ public class B7bMenusDialogsTests
         menus.SetMenubar(bar);
         TkLayoutUpdate(root);
 
-        SkiaSharp.SKRectI r = bar.EntryRect(0);
+        SKRectI r = bar.EntryRect(0);
         int x = barWin.X + r.Left + 4;
         int y = barWin.Y + (r.Top + r.Bottom) / 2;
         root.Tree.PointerEvent(TkEventType.ButtonPress, x, y, 1);

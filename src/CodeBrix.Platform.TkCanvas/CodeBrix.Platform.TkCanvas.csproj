@@ -83,16 +83,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- SkiaSharp is pinned to the same major/version the current CodeBrix.Platform
-         Skia runtime heads resolve (see CodeBrix.Platform.Runtime.Skia.*),
-         so a consuming app never sees a SkiaSharp diamond conflict. Keep this in step
-         with CodeBrix.Platform when bumping. -->
-    <PackageReference Include="SkiaSharp" Version="4.153.1" />
+    <!-- SkiaSharp follows the CodeBrix family's version, not CodeBrix.Platform's (see
+         MAINTAINER-README.txt). CodeBrix.Platform.TkCanvas.GraphicsCore compiles these same
+         sources with no SkiaSharp at all. -->
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only.
          TkCanvas does the pixel-to-SKBitmap bridge itself and remains the single
          owner of the SkiaSharp stack (.Drawing would drag a second SkiaSharp
          reference into the dependency graph). -->
-    <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.340.453" />
+    <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
     <!-- The host-integration layer (Hosting/): the ready-made TkHostView control
          (an SKXamlCanvas hosting the whole Tk tree), the dispatcher/clipboard
          bridges, and the hidden-input-element IME sink all live IN this library

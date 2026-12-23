@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CodeBrix.Platform.TkCanvas.GraphicsCore</AssemblyName>
+    <!-- The namespaces are those of CodeBrix.Platform.TkCanvas: the same types, on another Skia. -->
+    <RootNamespace>CodeBrix.Platform.TkCanvas</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <!--
+      GRAPHICSCORE selects the CodeBrix.GraphicsCore stack in the shared (linked) sources: their
+      SkiaSharp using directives switch to CodeBrix.GraphicsCore.Skia, which has the same SK* types
+      (the same names and members). Nothing else in the sources depends on it.
+
+      TclTkExtraDefines: extra symbols for diagnostic builds only (e.g. PERFORMANCE_DIAGNOSIS
+      via -p:TclTkExtraDefines=PERFORMANCE_DIAGNOSIS); empty for normal and shipped builds.
+    -->
+    <DefineConstants>$(DefineConstants);GRAPHICSCORE;$(TclTkExtraDefines)</DefineConstants>
+  </PropertyGroup>
+
+  <!--
+    Package / assembly version: date-stamped and auto-incrementing - the identical scheme to
+    CodeBrix.Platform.TkCanvas (see that project file for the full explanation, including the
+    FAMILY SHIP RULE: the packages of this repository publish together at ONE shared version).
+  -->
+  <PropertyGroup>
+    <_VersionBaseYear>2026</_VersionBaseYear>
+    <_VersionYears>$([MSBuild]::Subtract($([System.DateTime]::UtcNow.Year), $(_VersionBaseYear)))</_VersionYears>
+    <_VersionDayOfYear>$([System.DateTime]::UtcNow.DayOfYear)</_VersionDayOfYear>
+    <_VersionMinuteOfDay>$([System.Convert]::ToInt32($([System.Math]::Floor($([System.DateTime]::UtcNow.TimeOfDay.TotalMinutes)))))</_VersionMinuteOfDay>
+    <BuildVersion>1.$(_VersionYears).$(_VersionDayOfYear).$(_VersionMinuteOfDay)</BuildVersion>
+    <Version>$(BuildVersion)</Version>
+    <AssemblyVersion>$(BuildVersion)</AssemblyVersion>
+    <FileVersion>$(BuildVersion)</FileVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever</PackageId>
+    <Product>CodeBrix.Platform.TkCanvas.GraphicsCore</Product>
+    <Title>CodeBrix.Platform.TkCanvas.GraphicsCore</Title>
+    <Authors>Jeremy Ellis</Authors>
+    <Description>A retained-mode reimplementation of the classic Tk widget toolkit, drawn entirely onto a CodeBrix.GraphicsCore (Skia) surface and scripted through CodeBrix.Platform.TclTk. Provides the Tk geometry managers (pack, grid), the classic widget set, the canvas widget with its scene-graph item model, and the Tk event/bind/focus system. Add the CodeBrix.GraphicsCore platform package for each platform the application runs on. Never reference this package and CodeBrix.Platform.TkCanvas in the same project - they define the same types under the same namespaces and will conflict.</Description>
+    <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ellisnet/CodeBrix.Platform.TclTk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ellisnet/CodeBrix.Platform.TclTk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageIcon>icon-codebrix-128.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright (c) 2026 Jeremy Ellis and contributors</Copyright>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <IsPackable>true</IsPackable>
+    <PackageTags>tk;tcltk;widgets;canvas;skia;graphicscore;gui;toolkit;retained-mode;CodeBrix</PackageTags>
+  </PropertyGroup>
+
+  <!--
+    The library is compiled from the SAME source files as CodeBrix.Platform.TkCanvas - linked, not
+    copied - so there is one copy of that code in the repository. The one source file of this
+    project's own is Hosting/SKXamlCanvas.cs, the XAML canvas TkHostView paints on (the other
+    flavour gets that control from the CodeBrix.Platform.SkiaSharp.Views package).
+  -->
+  <ItemGroup>
+    <Compile Include="..\CodeBrix.Platform.TkCanvas\**\*.cs" Exclude="..\CodeBrix.Platform.TkCanvas\bin\**;..\CodeBrix.Platform.TkCanvas\obj\**" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeBrix.Platform.TclTk\CodeBrix.Platform.TclTk.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- All drawing. The managed API only: the application adds the CodeBrix.GraphicsCore platform
+         package with the native libraries (such as CodeBrix.GraphicsCore.LinuxX64), as for any
+         CodeBrix.GraphicsCore application. No SkiaSharp package may be added to this project,
+         directly or transitively. -->
+    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.355.1098" />
+    <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only. -->
+    <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
+    <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/). -->
+    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.291.1177" />
+    <!-- THE font supply - see CodeBrix.Platform.TkCanvas.csproj for why these three, and why the
+         RobotoMono package is the one that brings Noto Sans Mono. -->
+    <PackageReference Include="CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever" Version="1.0.248.1223" />
+    <PackageReference Include="CodeBrix.Platform.Fonts.Roboto.OflLicenseForever" Version="1.0.248.1219" />
+    <PackageReference Include="CodeBrix.Platform.Fonts.Merriweather.OflLicenseForever" Version="1.0.248.1209" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Pack the shared font-delivery target for consumers of the nuget. NuGet imports it only when
+         the file is named after the package id, so it is packed under this package's name... -->
+    <None Include="..\CodeBrix.Platform.TkCanvas\buildTransitive\net10.0\CodeBrix.Platform.TkCanvas.BsdLicenseForever.targets" Pack="true" PackagePath="buildTransitive\net10.0\CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever.targets" Visible="false" />
+  </ItemGroup>
+
+  <!-- ...and run it for THIS project too, so the fonts land beside this assembly and
+       flow on to anything that consumes it by ProjectReference (the test suite). -->
+  <Import Project="..\CodeBrix.Platform.TkCanvas\buildTransitive\net10.0\CodeBrix.Platform.TkCanvas.BsdLicenseForever.targets" />
+
+  <ItemGroup>
+    <None Include="..\..\icon-codebrix-128.png" Pack="true" PackagePath="" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="" />
+    <None Include="AGENT-README.txt" Pack="true" PackagePath="" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>
