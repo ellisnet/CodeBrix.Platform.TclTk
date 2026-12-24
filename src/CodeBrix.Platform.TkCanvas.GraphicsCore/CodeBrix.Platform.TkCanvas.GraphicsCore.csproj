@@ -113,7 +113,7 @@
          package with the native libraries (such as CodeBrix.GraphicsCore.LinuxX64), as for any
          CodeBrix.GraphicsCore application. No SkiaSharp package may be added to this project,
          directly or transitively. -->
-    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.355.1098" />
+    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.358.139" />
     <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only. -->
     <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
     <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/). -->
