@@ -35,7 +35,10 @@ platform because nothing native is involved.
 The same toolkit on CodeBrix.GraphicsCore instead of SkiaSharp is the package
 CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever (its own
 AGENT-README): the identical API in the same namespaces. The two are EITHER/OR
-alternatives — an application references exactly one of them, never both.
+alternatives — an application references exactly one of them, never both. This
+one is for the earlier CodeBrix.Platform packages, which draw with SkiaSharp
+themselves; it is not built or released with the others at present. A new
+application uses the GraphicsCore one.
 
 INSTALLATION
 ============
@@ -1747,6 +1750,9 @@ implementations and the reference for writing new ones.
 
 WORKING EXAMPLES ON GITHUB
 ==========================
+The sample applications use the GraphicsCore flavour and the CodeBrix.Platform
+heads that go with it; their pages, their Tcl and their C# are the same for both.
+
   * A complete application — the unmodified DRAKON Editor Tcl booted on the
     interpreter + Extras + this bridge inside one TkHostView (hosted mode;
     DrakonRuntime.cs is the boot sequence, MainPage.xaml the one-element

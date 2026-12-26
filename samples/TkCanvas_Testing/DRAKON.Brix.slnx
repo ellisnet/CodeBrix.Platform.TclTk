@@ -4,10 +4,12 @@
        everything that builds with the plain .NET SDK on Linux, macOS and Windows. -->
   <Project Path="src/DRAKON.Brix.UI/DRAKON.Brix.UI.shproj" />
   <Project Path="src/DRAKON.Brix.Core/DRAKON.Brix.Core.csproj" />
-  <Project Path="src/DRAKON.Brix.LinuxX11/DRAKON.Brix.LinuxX11.csproj" />
-  <Project Path="src/DRAKON.Brix.LinuxWayland/DRAKON.Brix.LinuxWayland.csproj" />
+  <Project Path="src/DRAKON.Brix.Linux/DRAKON.Brix.Linux.csproj" />
   <Project Path="src/DRAKON.Brix.LinuxFrameBuffer/DRAKON.Brix.LinuxFrameBuffer.csproj" />
   <Project Path="src/DRAKON.Brix.MacOS/DRAKON.Brix.MacOS.csproj" />
-  <Project Path="src/DRAKON.Brix.Win32Skia/DRAKON.Brix.Win32Skia.csproj" />
-  <Project Path="src/DRAKON.Brix.WinWpfSkia/DRAKON.Brix.WinWpfSkia.csproj" />
+  <Project Path="src/DRAKON.Brix.Windows/DRAKON.Brix.Windows.csproj" />
+  <Folder Name="/TclTk/">
+    <Project Path="../../src/CodeBrix.Platform.TclTk/CodeBrix.Platform.TclTk.csproj" />
+    <Project Path="../../src/CodeBrix.Platform.TkCanvas.GraphicsCore/CodeBrix.Platform.TkCanvas.GraphicsCore.csproj" />
+  </Folder>
 </Solution>

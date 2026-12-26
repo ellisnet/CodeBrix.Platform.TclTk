@@ -12,13 +12,13 @@ public domain) — its Tcl/Tk source vendored UNMODIFIED under
 src/DRAKON.Brix.Core/Assets/drakon — booted on the managed interpreter,
 the Extras shims (sqlite3 for .drn files, pdf4tcl for PDF export) and the
 TkCanvas Tcl command bridge inside one TkHostView, as a CodeBrix.Platform
-application with the six desktop heads (LinuxX11, LinuxWayland,
-LinuxFrameBuffer, MacOS, Win32Skia, WinWpfSkia). It is the end-to-end
+application with the heads Linux (X11 and Wayland), Windows, MacOS and
+LinuxFrameBuffer. TkCanvas is its GraphicsCore flavour. It is the end-to-end
 proof that a large real-world Tcl/Tk program runs on the family.
 
 Layout:
-    DRAKON.Brix.slnx                 the app solution; also lists the three
-                                     src/ packages by project reference
+    DRAKON.Brix.slnx                 the app solution; also lists the src/
+                                     projects it references
     src/DRAKON.Brix.UI/              shared XAML project (App.xaml, the page
                                      hosting the TkHostView)
     src/DRAKON.Brix.Core/            core project; Assets/bootstrap.tcl and
@@ -59,10 +59,12 @@ same sequence inline against a headless TkWindow.CreateRoot() for tests.
 
 How to run:
     cd samples/DRAKON.Brix
-    dotnet run --project src/DRAKON.Brix.LinuxX11      (or another head)
+    dotnet run --project src/DRAKON.Brix.Linux         (or another head)
     dotnet test DRAKON.Brix.slnx                        (headless boot tests)
-The heads reference the src/ projects directly, so the sample always
-exercises the working tree, not the published packages.
+The sample references the src/ projects directly, so it always exercises
+the working tree, not the published packages. The same application on the
+published packages is DRAKON.Brix in the CodeBrix.Samples repository; what
+changes in one copy usually belongs in the other.
 
 Asset change-note convention ("for DRAKON.Brix"):
   * Assets/drakon/** is vendored VERBATIM (see its PROVENANCE.txt). The
@@ -88,17 +90,17 @@ names)
 
 What it is: a small CodeBrix.Platform application whose whole UI is
 declared in MainPage.xaml with the CodeBrix.Platform.TkCanvas.Xaml
-elements (TkHostView + TkMenubar/TkFrame/TkButton/TkLabel/TkEntry/
+elements of the GraphicsCore flavour (TkHostView + TkMenubar/TkFrame/TkButton/TkLabel/TkEntry/
 TkScrollbar/TkText/...). MainViewModel exposes an ITkWidgetBridge
 (Func<string> GetEntryText, Action<string> AppendOutputLine) that the
 page wires in DataContextChanged — the bridge-interface pattern
 recommended in the TkCanvas AGENT-README for reading/writing widget
 state without two-way binding. It demonstrates the XAML path of TkCanvas
-without any Tcl script.
+without any Tcl script. Its heads are those of samples/DRAKON.Brix.
 
 How to run:
     cd samples/TkCanvas_Testing
-    dotnet run --project src/DRAKON.Brix.LinuxX11      (or another head)
+    dotnet run --project src/DRAKON.Brix.Linux         (or another head)
 
 tools/layout-oracle — DEV-ONLY oracle fixture capture
 =====================================================

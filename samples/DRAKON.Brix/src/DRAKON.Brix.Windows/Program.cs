@@ -12,7 +12,7 @@ internal class Program
 
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
-            .UseWindowsWin32()
+            .UseWindows()
             .Build();
 
         host.Run();

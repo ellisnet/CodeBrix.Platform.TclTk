@@ -19,13 +19,15 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
       Tcl command shims: tclsqlite-compatible "sqlite3" (over
       CodeBrix.Sqlite) and the pdf4tcl command surface (over
       CodeBrix.PdfDocuments).
-  src/CodeBrix.Platform.TkCanvas/AGENT-README.txt
-      CodeBrix.Platform.TkCanvas.BsdLicenseForever — the classic Tk widget
-      toolkit on SkiaSharp: XAML and code-built UIs in a TkHostView, and
-      the Tcl command bridge that runs unmodified Tcl/Tk programs.
   src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt
-      CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the same
-      Tk widget toolkit on CodeBrix.GraphicsCore instead of SkiaSharp.
+      CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the classic
+      Tk widget toolkit on CodeBrix.GraphicsCore: XAML and code-built UIs in a
+      TkHostView, and the Tcl command bridge that runs unmodified Tcl/Tk
+      programs. The flavour that is built and released.
+  src/CodeBrix.Platform.TkCanvas/AGENT-README.txt
+      CodeBrix.Platform.TkCanvas.BsdLicenseForever — the same Tk widget
+      toolkit on SkiaSharp, for CodeBrix.Platform packages that draw with
+      SkiaSharp. Not built or released with the others at present.
 
 MAINTAINER AND EXTRAS
 ---------------------

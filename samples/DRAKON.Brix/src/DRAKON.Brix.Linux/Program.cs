@@ -1,5 +1,4 @@
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.Platform.UI.Runtime.Skia.Wpf;
 using System;
 
 namespace DRAKON.Brix;
@@ -13,13 +12,8 @@ internal class Program
 
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
-            .UseWindowsWpf()
+            .UseLinux()
             .Build();
-
-        if (host is WpfHost wpfHost)
-        {
-            wpfHost.RenderSurfaceType = RenderSurfaceType.Software;
-        }
 
         host.Run();
     }

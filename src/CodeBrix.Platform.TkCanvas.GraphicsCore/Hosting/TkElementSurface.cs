@@ -15,8 +15,7 @@ namespace CodeBrix.Platform.TkCanvas.Hosting;
 /// and the drawing runs on the GPU when the window is rendered with it. The
 /// canvas arrives clipped to the element and already scaled to the display.
 /// <para>
-/// Compiled only with the TkCanvasUsePlatformCanvasElement property - see the
-/// project file.
+/// This flavour's own surface; the SkiaSharp one draws on a TkBitmapSurface.
 /// </para>
 /// </summary>
 internal sealed class TkElementSurface : SKCanvasElement, ITkHostSurface

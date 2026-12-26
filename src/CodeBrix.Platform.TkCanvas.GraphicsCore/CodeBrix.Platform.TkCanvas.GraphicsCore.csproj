@@ -10,43 +10,13 @@
     <!--
       GRAPHICSCORE selects the CodeBrix.GraphicsCore stack in the shared (linked) sources: their
       SkiaSharp using directives switch to CodeBrix.GraphicsCore.Skia, which has the same SK* types
-      (the same names and members). Nothing else in the sources depends on it.
-      (PLATFORM_CANVAS_ELEMENT is the other symbol the shared sources know - see
-      TkCanvasUsePlatformCanvasElement below.)
+      (the same names and members), and TkHostView draws on this project's own TkElementSurface.
+      Nothing else in the sources depends on it.
 
       TclTkExtraDefines: extra symbols for diagnostic builds only (e.g. PERFORMANCE_DIAGNOSIS
       via -p:TclTkExtraDefines=PERFORMANCE_DIAGNOSIS); empty for normal and shipped builds.
     -->
     <DefineConstants>$(DefineConstants);GRAPHICSCORE;$(TclTkExtraDefines)</DefineConstants>
-  </PropertyGroup>
-
-  <!--
-    TkCanvasUsePlatformCanvasElement: what TkHostView draws on.
-
-      false (the default)  A CPU bitmap of this library's own (Hosting/SKXamlCanvas.cs), copied into
-                           a XAML bitmap on every repaint. Works with every published
-                           CodeBrix.Platform.
-      true                 The canvas CodeBrix.Platform hands to an SKCanvasElement
-                           (Hosting/TkElementSurface.cs): the window's own renderer, so the GPU when
-                           the window is drawn with it, and no copy. The bitmap canvas is not
-                           compiled. Needs a CodeBrix.Platform package that has
-                           CodeBrix.Platform.UI.Graphics.SKCanvasElement on CodeBrix.GraphicsCore
-                           types; 1.0.291.1177 does not have it, so the build fails with it.
-
-    THE DAY THE CODEBRIX.PLATFORM WITH THAT ELEMENT IS PUBLISHED:
-      1. Set the CodeBrix.Platform.ApacheLicenseForever version below to it, and the
-         CodeBrix.GraphicsCore version here and in the .Tests project to at least the one it
-         depends on.
-      2. Change the default below from false to true.
-      3. Build, and run CodeBrix.Platform.TkCanvas.GraphicsCore.Tests.
-      4. Delete Hosting/SKXamlCanvas.cs and Hosting/SKPaintSurfaceEventArgs.cs from THIS project.
-         Keep the shared CodeBrix.Platform.TkCanvas/Hosting/TkBitmapSurface.cs, which the SkiaSharp
-         flavour uses, and its exclusion below.
-      5. Bring this package's AGENT-README.txt and MAINTAINER-README.txt up to date.
-  -->
-  <PropertyGroup>
-    <TkCanvasUsePlatformCanvasElement Condition="'$(TkCanvasUsePlatformCanvasElement)' == ''">false</TkCanvasUsePlatformCanvasElement>
-    <DefineConstants Condition="'$(TkCanvasUsePlatformCanvasElement)' == 'true'">$(DefineConstants);PLATFORM_CANVAS_ELEMENT</DefineConstants>
   </PropertyGroup>
 
   <!--
@@ -70,7 +40,7 @@
     <Product>CodeBrix.Platform.TkCanvas.GraphicsCore</Product>
     <Title>CodeBrix.Platform.TkCanvas.GraphicsCore</Title>
     <Authors>Jeremy Ellis</Authors>
-    <Description>A retained-mode reimplementation of the classic Tk widget toolkit, drawn entirely onto a CodeBrix.GraphicsCore (Skia) surface and scripted through CodeBrix.Platform.TclTk. Provides the Tk geometry managers (pack, grid), the classic widget set, the canvas widget with its scene-graph item model, and the Tk event/bind/focus system. Add the CodeBrix.GraphicsCore platform package for each platform the application runs on. Never reference this package and CodeBrix.Platform.TkCanvas in the same project - they define the same types under the same namespaces and will conflict.</Description>
+    <Description>A retained-mode reimplementation of the classic Tk widget toolkit, drawn entirely onto a CodeBrix.GraphicsCore (Skia) surface and scripted through CodeBrix.Platform.TclTk. Provides the Tk geometry managers (pack, grid), the classic widget set, the canvas widget with its scene-graph item model, and the Tk event/bind/focus system. In an application the CodeBrix.Platform head package brings the native libraries; a project without a head adds the CodeBrix.GraphicsCore platform package for each platform it runs on. Never reference this package and CodeBrix.Platform.TkCanvas in the same project - they define the same types under the same namespaces and will conflict.</Description>
     <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/ellisnet/CodeBrix.Platform.TclTk</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ellisnet/CodeBrix.Platform.TclTk</RepositoryUrl>
@@ -86,22 +56,16 @@
 
   <!--
     The library is compiled from the SAME source files as CodeBrix.Platform.TkCanvas - linked, not
-    copied - so there is one copy of that code in the repository. This project's own
-    sources are in Hosting/: the XAML canvas TkHostView paints on (the other flavour gets that
-    control from the CodeBrix.Platform.SkiaSharp.Views package) and the surface that replaces it.
-    TkCanvasUsePlatformCanvasElement (above) selects which of the two is compiled.
+    copied - so there is one copy of that code in the repository.
+
+    The one difference is what TkHostView draws on. This project's own Hosting/TkElementSurface.cs
+    is an SKCanvasElement of CodeBrix.Platform, which hands it the canvas of the window's own
+    renderer: the GPU when the window is drawn with it, no bitmap and no copy. The other flavour's
+    Hosting/TkBitmapSurface.cs draws into a bitmap through the SkiaSharp XAML canvas, which this
+    flavour does not have, so it is left out here.
   -->
   <ItemGroup>
-    <Compile Include="..\CodeBrix.Platform.TkCanvas\**\*.cs" Exclude="..\CodeBrix.Platform.TkCanvas\bin\**;..\CodeBrix.Platform.TkCanvas\obj\**" LinkBase="Shared" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TkCanvasUsePlatformCanvasElement)' == 'true'">
-    <Compile Remove="..\CodeBrix.Platform.TkCanvas\Hosting\TkBitmapSurface.cs" />
-    <Compile Remove="Hosting\SKXamlCanvas.cs;Hosting\SKPaintSurfaceEventArgs.cs" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TkCanvasUsePlatformCanvasElement)' != 'true'">
-    <Compile Remove="Hosting\TkElementSurface.cs" />
+    <Compile Include="..\CodeBrix.Platform.TkCanvas\**\*.cs" Exclude="..\CodeBrix.Platform.TkCanvas\bin\**;..\CodeBrix.Platform.TkCanvas\obj\**;..\CodeBrix.Platform.TkCanvas\Hosting\TkBitmapSurface.cs" LinkBase="Shared" />
   </ItemGroup>
 
   <ItemGroup>
@@ -109,15 +73,20 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- All drawing. The managed API only: the application adds the CodeBrix.GraphicsCore platform
-         package with the native libraries (such as CodeBrix.GraphicsCore.LinuxX64), as for any
-         CodeBrix.GraphicsCore application. No SkiaSharp package may be added to this project,
-         directly or transitively. -->
+    <!-- All drawing. The managed API only: the native libraries come with the CodeBrix.Platform head
+         of the application; a project without a head (headless drawing, tests) adds the
+         CodeBrix.GraphicsCore platform package itself, such as CodeBrix.GraphicsCore.LinuxX64. No
+         SkiaSharp package may be added to this project, directly or transitively. Keep the version
+         the one the CodeBrix.Platform package below depends on. -->
     <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.358.139" />
     <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only. -->
     <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
-    <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/). -->
-    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.291.1177" />
+    <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/).
+
+         WHEN CODEBRIX.PLATFORM IS PUBLISHED: 1.0.360.254 is a local build that is not on nuget.org.
+         Change the version on the next line to the published one, and that same number in the
+         samples' project files, before this package is published. -->
+    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.360.254" />
     <!-- THE font supply - see CodeBrix.Platform.TkCanvas.csproj for why these three, and why the
          RobotoMono package is the one that brings Noto Sans Mono. -->
     <PackageReference Include="CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever" Version="1.0.248.1223" />

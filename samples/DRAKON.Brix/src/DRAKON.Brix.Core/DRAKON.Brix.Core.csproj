@@ -10,14 +10,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
-    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.291.1177" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.360.254" />
     <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.248.1181" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\CodeBrix.Platform.TkCanvas\CodeBrix.Platform.TkCanvas.csproj" />
+    <ProjectReference Include="..\..\..\..\src\CodeBrix.Platform.TkCanvas.GraphicsCore\CodeBrix.Platform.TkCanvas.GraphicsCore.csproj" />
     <ProjectReference Include="..\..\..\..\src\CodeBrix.Platform.TclTk.Extras\CodeBrix.Platform.TclTk.Extras.csproj" />
     <!-- The "talk to Tcl" layer (DrakonRuntime + Tcl command shims). Referenced
          here so the platform heads pick it up transitively, exactly as they did

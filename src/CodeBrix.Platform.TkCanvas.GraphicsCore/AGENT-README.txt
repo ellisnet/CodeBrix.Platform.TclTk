@@ -36,9 +36,11 @@ WHICH PACKAGE. The repository holds two flavours of this toolkit with the
 identical API, compiled from the same source files:
 
   CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever  (THIS ONE)
-      draws with CodeBrix.GraphicsCore.
+      draws with CodeBrix.GraphicsCore, like CodeBrix.Platform itself. The
+      one that is built and released with the interpreter package: use it.
   CodeBrix.Platform.TkCanvas.BsdLicenseForever
-      draws with SkiaSharp.
+      draws with SkiaSharp, for the earlier CodeBrix.Platform packages that
+      did so too. Not built or released with the others at present.
 
 They are EITHER/OR alternatives: NEVER reference both from one application —
 they declare the same types in the same namespaces, and the compiler reports
@@ -51,9 +53,11 @@ INSTALLATION
 ============
     dotnet add package CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever
 
-and, for each platform the application runs on, the CodeBrix.GraphicsCore
-platform package that carries the native libraries (the application adds it
-itself; nothing pulls it in):
+THE NATIVE LIBRARIES this toolkit draws with are CodeBrix.GraphicsCore's. In a
+CodeBrix.Platform application they come with the platform head package; add
+nothing. This package brings the managed API only, so a project WITHOUT a head
+(headless drawing, a generator, a test project) adds the CodeBrix.GraphicsCore
+platform package for each platform it runs on:
 
     Linux x64:      dotnet add package CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever
     Linux arm64:    dotnet add package CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever
@@ -63,8 +67,9 @@ itself; nothing pulls it in):
     Windows x64:    dotnet add package CodeBrix.GraphicsCore.WindowsX64.ApacheLicenseForever
     Windows arm64:  dotnet add package CodeBrix.GraphicsCore.WindowsArm64.ApacheLicenseForever
 
-Without it the project compiles and fails at the first drawing or text
-measurement. This holds for headless use too.
+Without a head and without it the project compiles and fails at the first
+drawing or text measurement. Take the version of the CodeBrix.GraphicsCore
+package that this package resolves to: that family is only valid at one version.
 
 PackageId: CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever
 License:   BSD-2-Clause (the interpreter dependency is BSD-2-Clause too,
@@ -103,12 +108,12 @@ font-related, including how the .ttf files reach your build output.
 
 Requirements: to show a TkHostView you need a CodeBrix.Platform application
 with exactly one platform head package (for example
-CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever for Linux X11) — see
-MINIMUM VIABLE PROJECT. Headless/offscreen use (render into any SKCanvas,
-drive input synthetically) never touches the UI stack at runtime. Do not add
-a SkiaSharp package for this toolkit's sake: its SK* types are the ones in
-CodeBrix.GraphicsCore.Skia, and a SkiaSharp.SKCanvas is not one of them. (The
-two libraries can be loaded side by side in one process.)
+CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever for the Linux desktop,
+X11 and Wayland) — see MINIMUM VIABLE PROJECT. Headless/offscreen use (render
+into any SKCanvas, drive input synthetically) never touches the UI stack at
+runtime. Do not add a SkiaSharp package for this toolkit's sake: its SK* types
+are the ones in CodeBrix.GraphicsCore.Skia, and a SkiaSharp.SKCanvas is not one
+of them. (The two libraries can be loaded side by side in one process.)
 
 The PackageId carries a license suffix; the code namespace does not.
 
@@ -219,16 +224,20 @@ THE HOST CONTROL — TkHostView (Hosting)
         TkElement FindTkElement(string name)
                                            a declared element by XAML Name
 
-The host owns: rendering (TkRenderer over a XAML canvas), pointer routing
+The host owns: rendering (TkRenderer in the window's own frame), pointer routing
 with double-click and wheel, ALL keyboard routing through a hidden input
 element (entry/text typing and IME), the OS clipboard bridge, the dispatcher
 bridge for "after" timers and the synchronous "update" flush, and the
 host-resize pipeline (root geometry follows the control; pack/grid re-run;
 overlays re-clamp).
 
-TkHostView draws on the CPU, into a bitmap the size of the control in display
-pixels that is copied on every repaint. Headless drawing (TkRenderer) goes to
-whatever SKCanvas you pass.
+TkHostView draws straight on the canvas of the window's own renderer (it holds
+an SKCanvasElement of CodeBrix.Platform): on the GPU when the window is drawn
+with it, on the CPU when it is not, with no bitmap in between and no copy.
+Invalidate() therefore asks for the window's next frame. A frame that falls
+between a change to the tree and the layout pass queued for it shows the last
+finished picture again, never a half-changed tree. Headless drawing (TkRenderer)
+goes to whatever SKCanvas you pass.
 
 WINDOWS — TkWindow, TkLayout (Windowing)
 ----------------------------------------
@@ -1574,7 +1583,7 @@ CodeBrix.Develop "new application" template and samples/DRAKON.Brix use):
 
     MyApp.Core/       class library: view models + this package
     MyApp.UI/         shared project (.shproj/.projitems): App.xaml, Views/
-    MyApp.LinuxX11/   one head project per platform (exactly ONE head
+    MyApp.Linux/      one head project per platform (exactly ONE head
                       package each)
 
     <!-- MyApp.Core/MyApp.Core.csproj -->
@@ -1592,7 +1601,7 @@ CodeBrix.Develop "new application" template and samples/DRAKON.Brix use):
       </ItemGroup>
     </Project>
 
-    <!-- MyApp.LinuxX11/MyApp.LinuxX11.csproj -->
+    <!-- MyApp.Linux/MyApp.Linux.csproj -->
     <Project Sdk="Microsoft.NET.Sdk">
       <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -1608,14 +1617,13 @@ CodeBrix.Develop "new application" template and samples/DRAKON.Brix use):
         <ProjectReference Include="..\MyApp.Core\MyApp.Core.csproj" />
       </ItemGroup>
       <ItemGroup>
-        <!-- EXACTLY ONE platform head package per head project -->
-        <PackageReference Include="CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever" Version="..." />
-        <!-- the native libraries this toolkit draws with, for the head's platform -->
-        <PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" Version="..." />
+        <!-- EXACTLY ONE platform head package per head project; it also brings
+             the native libraries this toolkit draws with -->
+        <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever" Version="..." />
       </ItemGroup>
     </Project>
 
-    // MyApp.LinuxX11/Program.cs
+    // MyApp.Linux/Program.cs
     using System;
     using CodeBrix.Platform.UI.Hosting;
 
@@ -1626,7 +1634,7 @@ CodeBrix.Develop "new application" template and samples/DRAKON.Brix use):
         {
             var host = CodeBrixPlatformHostBuilder.Create()
                 .App(() => new App())
-                .UseLinuxX11()
+                .UseLinux()
                 .Build();
             host.Run();
         }
@@ -1649,11 +1657,10 @@ CodeBrix.Develop "new application" template and samples/DRAKON.Brix use):
       </Grid>
     </Page>
 
-Other heads swap only the head package, the CodeBrix.GraphicsCore platform
-package and the UseXxx() call (UseLinuxWayland,
-UseLinuxFrameBuffer, UseMacOS, UseWindowsWin32, UseWindowsWpf per the
-platform's own AGENT-README). For a Tcl-driven UI the page is just the empty
-TkHostView plus example 4.
+Other heads swap only the head package and the UseXxx() call (UseWindows,
+UseMacOS, UseLinuxFrameBuffer per the platform's own AGENT-README); a
+MyApp.Windows head also sets <RootNamespace>MyApp.WindowsHead</RootNamespace>.
+For a Tcl-driven UI the page is just the empty TkHostView plus example 4.
 
 PERFORMANCE TIPS
 ================
@@ -1779,8 +1786,9 @@ implementations and the reference for writing new ones.
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-These are written against the SkiaSharp flavour (CodeBrix.Platform.TkCanvas);
-the API is the same. The tests are compiled for this package as well:
+The sample applications use this flavour. The tests are this package's too: their
+sources, in the folder of the last entry, name both Skia namespaces behind an
+#if (this package's is the GRAPHICSCORE branch) and are compiled for it by
 https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TkCanvas.GraphicsCore.Tests
 
   * A complete application — the unmodified DRAKON Editor Tcl booted on the

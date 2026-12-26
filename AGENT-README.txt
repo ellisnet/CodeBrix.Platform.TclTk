@@ -38,15 +38,16 @@ Sibling packages built from the same repository (each has its own file):
     Tcl command shims: a tclsqlite-compatible "sqlite3" command and the
     pdf4tcl command surface. See src/CodeBrix.Platform.TclTk.Extras/
     AGENT-README.txt.
-  * CodeBrix.Platform.TkCanvas.BsdLicenseForever — the classic Tk widget
-    toolkit re-implemented on SkiaSharp with a CodeBrix.Platform host
-    control and a Tcl command bridge ("button", "pack", "canvas", ...) so
-    unmodified Tcl/Tk programs run on this interpreter. See
-    src/CodeBrix.Platform.TkCanvas/AGENT-README.txt.
-  * CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the same Tk
-    toolkit on CodeBrix.GraphicsCore, with no SkiaSharp dependency. Reference
-    one of the two TkCanvas packages, never both. See
+  * CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever — the classic Tk
+    widget toolkit re-implemented on CodeBrix.GraphicsCore with a
+    CodeBrix.Platform host control and a Tcl command bridge ("button", "pack",
+    "canvas", ...) so unmodified Tcl/Tk programs run on this interpreter. See
     src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt.
+  * CodeBrix.Platform.TkCanvas.BsdLicenseForever — the same toolkit on
+    SkiaSharp, for CodeBrix.Platform packages that draw with SkiaSharp. Not
+    built or released with the others at present. Reference one of the two
+    TkCanvas packages, never both. See
+    src/CodeBrix.Platform.TkCanvas/AGENT-README.txt.
 The packages publish together; reference only what you need. The
 interpreter alone is GUI-free.
 

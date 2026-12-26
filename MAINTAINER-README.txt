@@ -8,6 +8,8 @@ PURPOSE AND SCOPE
 This repository produces a package family for running Tcl — and
 classic Tk user interfaces — inside .NET / CodeBrix.Platform applications.
 The packages publish together, at ONE shared version, in one event.
+.TkCanvas (SkiaSharp) is not among them at present: see THE SKIASHARP
+TKCANVAS PROJECTS below.
 
   PackageId                                          Project                              Consumer doc
   -------------------------------------------------  -----------------------------------  ---------------------------------------------------
@@ -33,10 +35,10 @@ TWO FLAVOURS OF TKCANVAS, ONE SET OF SOURCES. The GraphicsCore project has
 the sources of src/CodeBrix.Platform.TkCanvas LINKED into it (never copied)
 and compiles them with the GRAPHICSCORE symbol, which switches their
 "using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;" — the same SK* API —
-and nothing else.
+and selects the surface TkHostView paints on, and nothing else.
 A new file that names SK* types needs the same #if GRAPHICSCORE using block
 as its neighbours; never write a type as SkiaSharp.SKxxx. The project's own
-sources, in Hosting/, are what TkHostView paints on (next paragraph). The test
+source, in Hosting/, is that surface (next paragraph). The test
 projects are paired the same way. A change to the shared files is a change to
 BOTH packages.
 
@@ -44,29 +46,27 @@ WHAT TkHostView PAINTS ON is behind the internal ITkHostSurface (shared
 Hosting/): a XAML element that draws the tree, and an Invalidate. The surface
 applies the display scale where its canvas needs it, never the host. Nothing
 may rely on the picture being drawn when Invalidate returns.
-There are two implementations:
-  * TkBitmapSurface (shared Hosting/) over an SKXamlCanvas: CPU drawing into a
-    bitmap, copied on every repaint. BOTH flavours use it today. The SkiaSharp
-    flavour's SKXamlCanvas comes from the CodeBrix.Platform.SkiaSharp.Views
-    package, the GraphicsCore flavour's from its own Hosting/SKXamlCanvas.cs
-    and SKPaintSurfaceEventArgs.cs.
-  * TkElementSurface (GraphicsCore flavour's Hosting/): an SKCanvasElement of
-    CodeBrix.Platform, which hands it the canvas of the window's own renderer
-    — the GPU where the window is drawn with it, no bitmap and no copy, drawn
-    with the next frame. While a layout pass is waiting it shows its last
-    picture again instead of a half-changed tree. It is NOT compiled by
-    default: the
-    CodeBrix.Platform package referenced today has no such element.
-The GraphicsCore project's TkCanvasUsePlatformCanvasElement property (default
-false) selects between them; true compiles TkElementSurface INSTEAD OF the
-bitmap canvas and defines PLATFORM_CANVAS_ELEMENT. It takes a CodeBrix.Platform
-package that has CodeBrix.Platform.UI.Graphics.SKCanvasElement. The comment at
-the property lists the steps for the day that package is published.
+Each flavour has its own implementation:
+  * GraphicsCore: TkElementSurface (that project's Hosting/), an
+    SKCanvasElement of CodeBrix.Platform, which hands it the canvas of the
+    window's own renderer — the GPU where the window is drawn with it, no
+    bitmap and no copy, drawn with the next frame. While a layout pass is
+    waiting it shows its last picture again instead of a half-changed tree.
+  * SkiaSharp: TkBitmapSurface (shared Hosting/) over the SKXamlCanvas of the
+    CodeBrix.Platform.SkiaSharp.Views package: CPU drawing into a bitmap,
+    copied on every repaint. The GraphicsCore project excludes that file.
 
 THE SKIASHARP TKCANVAS PROJECTS ARE COMMENTED OUT OF THE ROOT .slnx, on
-purpose: src/CodeBrix.Platform.TkCanvas and its .Tests are not built or tested
-with the solution. The folders must stay — they are where the shared sources,
-tests and fixtures live. Leave the .slnx lines commented out.
+purpose: src/CodeBrix.Platform.TkCanvas and its .Tests are not built, tested or
+published with the solution, and their package pins are not kept up with it.
+They belong to the CodeBrix.Platform packages that draw with SkiaSharp. The
+folders must stay — they are where the shared sources, tests and fixtures
+live. Leave the .slnx lines commented out.
+
+THE SAMPLES REFERENCE THE GRAPHICSCORE FLAVOUR, by project reference. The
+CodeBrix.Platform version stands in the GraphicsCore project and in the samples'
+.Core and head projects: change it in all of them together
+(grep -rn "CodeBrix.Platform\.\(Apache\|Runtime\)" --include=*.csproj).
 
 README-INDEX.txt maps every README file in the repository.
 
@@ -103,7 +103,7 @@ REPOSITORY LAYOUT
                                      command bridge), Theming, Fonts, Images
     src/CodeBrix.Platform.TkCanvas.GraphicsCore/  the GraphicsCore flavour:
                                      project file, AGENT-README.txt and its
-                                     own Hosting/ files; the rest is linked
+                                     own Hosting/ folder; the rest is linked
     tests/CodeBrix.Platform.TclTk.Tests/         interpreter tests
     tests/CodeBrix.Platform.TclTk.Extras.Tests/  sqlite3 / pdf4tcl / .drn
                                      compatibility tests; Assets/ holds
@@ -186,9 +186,10 @@ BUILDING
     differ, CodeBrix.Platform's build check (UNOB0002) rejects the project.
     .TkCanvas.GraphicsCore references the same packages with
     CodeBrix.GraphicsCore.ApacheLicenseForever in place of the two SkiaSharp
-    ones. Keep the versions the two projects share in step, and the
-    CodeBrix.GraphicsCore platform packages in its test project in step with
-    its CodeBrix.GraphicsCore pin.
+    ones. Its CodeBrix.GraphicsCore pin is the version its CodeBrix.Platform
+    package depends on; the CodeBrix.GraphicsCore platform packages in the
+    test projects (this one's and the DRAKON.Brix sample's) carry the same
+    version. An application gets those natives from its platform head.
   * PACKAGED FONTS ONLY, and the three references are load-bearing.
     .TkCanvas renders every glyph from the font files those packages ship
     and never from an operating-system font, so a Tk program measures and
@@ -217,8 +218,8 @@ TESTING
 
   * The repo-root global.json is what makes that command find tests: it
     selects the Microsoft.Testing.Platform runner
-    ("test": { "runner": "Microsoft.Testing.Platform" }) and pins no SDK
-    version. Do not delete it — without it the current SDK discovers no
+    ("test": { "runner": "Microsoft.Testing.Platform" }), beside the SDK
+    selection. Do not delete it — without it the current SDK discovers no
     tests in these projects and reports success on zero tests. It is a
     Solution Items entry so it stays visible in the IDE.
   * The test projects reference Microsoft.NET.Test.Sdk, xunit.v3,

@@ -8,8 +8,6 @@
     <OutputType>Exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
-    <!-- xUnit1051: tests intentionally use CancellationToken.None-style defaults -->
-    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     <!-- Extra symbols for diagnostic builds only (e.g. PERFORMANCE_DIAGNOSIS
          via -p:TclTkExtraDefines=PERFORMANCE_DIAGNOSIS, which revives the
          ProfileOpenTests harness); empty for normal builds. -->
@@ -28,11 +26,11 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <!-- The library references only the managed SkiaSharp package (consuming
-         apps get the native asset from their CodeBrix.Platform Skia head). These
+    <!-- The library brings only the managed CodeBrix.GraphicsCore package (consuming
+         apps get the native library from their CodeBrix.Platform head). These
          tests boot the TkCanvas toolkit headless on Linux and need the native
-         library directly. Keep the version in step with the toolkit's SkiaSharp pin. -->
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+         library directly. Keep the version in step with the toolkit's CodeBrix.GraphicsCore pin. -->
+    <PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" Version="1.0.358.139" />
   </ItemGroup>
 
   <ItemGroup>

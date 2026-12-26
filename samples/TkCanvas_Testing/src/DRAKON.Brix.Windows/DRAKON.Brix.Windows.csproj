@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <!-- Not the default, the project's name: the code generated for the XAML would create a namespace DRAKON.Brix.Windows,
+         and "Windows.UI" in the application's own code would then mean that one. Not the .Core project's either: both
+         projects would then generate a class DRAKON.Brix.GlobalStaticResources (warning CS0436). -->
+    <RootNamespace>DRAKON.Brix.WindowsHead</RootNamespace>
 
     <!-- CodeBrix.Platform needs these for internal conditional compilation -->
     <DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI</DefineConstants>
@@ -22,6 +26,6 @@
 
   <!-- EXACTLY ONE platform head package; all other packages come from DRAKON.Brix.Core -->
   <ItemGroup>
-    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever" Version="1.0.291.1177" />
+    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever" Version="1.0.360.254" />
   </ItemGroup>
 </Project>

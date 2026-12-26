@@ -12,7 +12,7 @@ internal class Program
 
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
-            .UseLinuxX11()
+            .UseLinux()
             .Build();
 
         host.Run();

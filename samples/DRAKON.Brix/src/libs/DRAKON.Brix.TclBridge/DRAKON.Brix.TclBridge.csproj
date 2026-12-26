@@ -17,10 +17,10 @@
        managed interpreter + TkCanvas toolkit. Kept as its own library (rather
        than living in .Core) so it can be exercised directly by
        DRAKON.Brix.TclBridge.Tests. TkCanvas transitively supplies the ported
-       TclTk engine, CodeBrix.Platform and SkiaSharp; TclTk.Extras supplies the
+       TclTk engine, CodeBrix.Platform and CodeBrix.GraphicsCore; TclTk.Extras supplies the
        sqlite3 + pdf4tcl shims DRAKON needs to read .drn files. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\..\src\CodeBrix.Platform.TkCanvas\CodeBrix.Platform.TkCanvas.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\CodeBrix.Platform.TkCanvas.GraphicsCore\CodeBrix.Platform.TkCanvas.GraphicsCore.csproj" />
     <ProjectReference Include="..\..\..\..\..\src\CodeBrix.Platform.TclTk.Extras\CodeBrix.Platform.TclTk.Extras.csproj" />
   </ItemGroup>
 </Project>

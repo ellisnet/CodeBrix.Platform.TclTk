@@ -4,12 +4,11 @@ A fully managed, cross-platform implementation of the Tcl scripting language —
 widget toolkit — for .NET. CodeBrix.Platform.TclTk embeds a complete Tcl interpreter — variables,
 expressions, commands, procedures, namespaces, and a rich two-way .NET object-interop bridge —
 directly into your application, with no native dependencies.
-CodeBrix.Platform.TclTk is provided as four .NET 10 libraries and their associated NuGet packages:
+CodeBrix.Platform.TclTk is provided as .NET 10 libraries and their associated NuGet packages:
 `CodeBrix.Platform.TclTk.BsdLicenseForever` (the interpreter),
 `CodeBrix.Platform.TclTk.Extras.BsdLicenseForever` (interpreter-side `sqlite3` and `pdf4tcl` command
-extensions), and the Tk widget toolkit, hosted in a CodeBrix.Platform application, in two flavours:
-`CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` (drawn on CodeBrix.GraphicsCore) and
-`CodeBrix.Platform.TkCanvas.BsdLicenseForever` (drawn on SkiaSharp).
+extensions), and `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` (the Tk widget toolkit, drawn
+with CodeBrix.GraphicsCore and hosted in a CodeBrix.Platform application).
 
 CodeBrix.Platform.TclTk supports applications and assemblies that target Microsoft .NET version 10.0 and later.
 Microsoft .NET version 10.0 is a Long-Term Supported (LTS) version of .NET, and was released on Nov 11, 2025; and will be actively supported by Microsoft until Nov 14, 2028.
@@ -32,25 +31,21 @@ dotnet add package CodeBrix.Platform.TclTk.Extras.BsdLicenseForever
 The Tk widget toolkit and its CodeBrix.Platform host control:
 
 ```
-dotnet add package CodeBrix.Platform.TkCanvas.BsdLicenseForever
-```
-
-The same toolkit on CodeBrix.GraphicsCore, with no SkiaSharp dependency - plus the CodeBrix.GraphicsCore
-platform package for each platform the application runs on:
-
-```
 dotnet add package CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever
-dotnet add package CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever
 ```
 
 **Which one do I reference?** Reference `CodeBrix.Platform.TclTk.BsdLicenseForever` on its own when you
 only need to run Tcl scripts from .NET. Add `CodeBrix.Platform.TclTk.Extras.BsdLicenseForever` when your
 scripts expect the `sqlite3` or `pdf4tcl` commands. Reference
-`CodeBrix.Platform.TkCanvas.BsdLicenseForever` when your scripts - or your C# code - build a user
-interface: it brings the interpreter package in with it, so there is no need to reference the
-interpreter separately. `.Extras` and `.TkCanvas` are independent of each other; reference both if you
-want both. The two `.TkCanvas` flavours have the same API in the same namespaces; an application references
-one of them, never both.
+`CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` when your scripts - or your C# code - build a
+user interface: it brings the interpreter package in with it, so there is no need to reference the
+interpreter separately. `.Extras` and `.TkCanvas.GraphicsCore` are independent of each other; reference
+both if you want both.
+
+This repository also holds the project of a second flavour of the toolkit,
+`CodeBrix.Platform.TkCanvas.BsdLicenseForever`, for CodeBrix.Platform packages that draw with SkiaSharp. It
+has the same API in the same namespaces and is not built with the others; an application references one
+flavour, never both.
 
 Note that the NuGet package IDs and the namespaces are different - the license suffix is part of the
 package ID only, and there is no package named plain `CodeBrix.Platform.TclTk`:
@@ -60,12 +55,11 @@ package ID only, and there is no package named plain `CodeBrix.Platform.TclTk`:
   `using CodeBrix.Platform.TclTk._Components.Public;`
 * NuGet package ID: `CodeBrix.Platform.TclTk.Extras.BsdLicenseForever` - assembly and primary namespace
   `CodeBrix.Platform.TclTk.Extras` - i.e. `using CodeBrix.Platform.TclTk.Extras;`
-* NuGet package ID: `CodeBrix.Platform.TkCanvas.BsdLicenseForever` - assembly and primary namespace
-  `CodeBrix.Platform.TkCanvas` - i.e. `using CodeBrix.Platform.TkCanvas;`
 * NuGet package ID: `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` - assembly
-  `CodeBrix.Platform.TkCanvas.GraphicsCore`, primary namespace `CodeBrix.Platform.TkCanvas`
+  `CodeBrix.Platform.TkCanvas.GraphicsCore`, primary namespace `CodeBrix.Platform.TkCanvas` - i.e.
+  `using CodeBrix.Platform.TkCanvas;`
 
-XML documentation (IntelliSense) ships alongside the `.Extras` and `.TkCanvas` assemblies.
+XML documentation (IntelliSense) ships alongside the `.Extras` and `.TkCanvas.GraphicsCore` assemblies.
 
 Each package pulls its dependencies in automatically; no version pinning is needed in the consuming
 project:
@@ -77,22 +71,19 @@ project:
   engine) and
   [CodeBrix.PdfDocuments](https://www.nuget.org/packages/CodeBrix.PdfDocuments.MitLicenseForever) (the
   PDF writer and its font embedding).
-* `CodeBrix.Platform.TkCanvas.BsdLicenseForever` adds `SkiaSharp` (all drawing),
-  `CodeBrix.Imaging.ApacheLicenseForever` (image decoding and encoding for photo images),
-  `CodeBrix.Platform.ApacheLicenseForever` and `CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever`
-  (the UI stack the host control paints on), and the three font packages it renders with -
+* `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` adds
+  `CodeBrix.GraphicsCore.ApacheLicenseForever` (all drawing), `CodeBrix.Imaging.ApacheLicenseForever`
+  (image decoding and encoding for photo images), `CodeBrix.Platform.ApacheLicenseForever` (the UI stack
+  the host control paints on), and the font packages it renders with -
   `CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever`,
   `CodeBrix.Platform.Fonts.Roboto.OflLicenseForever` and
   `CodeBrix.Platform.Fonts.Merriweather.OflLicenseForever`.
-* `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` adds the same, with
-  `CodeBrix.GraphicsCore.ApacheLicenseForever` in place of the two SkiaSharp packages.
 
-Do not add a second `SkiaSharp` package reference alongside `CodeBrix.Platform.TkCanvas.BsdLicenseForever`:
-it already brings the SkiaSharp it is built with, and a second reference can produce a version conflict.
-
-To put a Tk user interface on screen, a `.TkCanvas` application also needs exactly one CodeBrix.Platform
-platform head package (for example the Linux X11 head). Headless and offscreen use - rendering into any
-`SKCanvas` and driving input synthetically - needs no head.
+To put a Tk user interface on screen, an application also needs exactly one CodeBrix.Platform platform head
+package (for example the Linux head), which brings the native libraries of CodeBrix.GraphicsCore with it.
+Headless and offscreen use - rendering into any `SKCanvas` and driving input synthetically - needs no head,
+but it does need the CodeBrix.GraphicsCore platform package for each platform it runs on, such as
+`CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever`.
 
 ## CodeBrix.Platform.TclTk supports:
 
@@ -122,10 +113,10 @@ Interpreter-side Tcl command extensions that let existing Tcl programs which exp
   [CodeBrix.PdfDocuments](https://www.nuget.org/packages/CodeBrix.PdfDocuments.MitLicenseForever)
 * Registration of either command set individually, or of both at once
 
-## CodeBrix.Platform.TkCanvas supports:
+## CodeBrix.Platform.TkCanvas.GraphicsCore supports:
 
-A retained-mode implementation of the classic Tk widget toolkit, drawn entirely onto a SkiaSharp - or, in
-the `.GraphicsCore` flavour, CodeBrix.GraphicsCore - surface, for CodeBrix.Platform applications and for headless use.
+A retained-mode implementation of the classic Tk widget toolkit, drawn entirely with CodeBrix.GraphicsCore,
+for CodeBrix.Platform applications and for headless use.
 
 * The Tk geometry managers (`pack`, `grid`) and the Tk window tree
 * The classic widget set - frame, labelframe, label, button, entry, text, listbox, treeview, combobox,
@@ -265,18 +256,16 @@ AI coding agents - point your agent at the file inside the package it is writing
 * `CodeBrix.Platform.TclTk.Extras.BsdLicenseForever` - the `sqlite3` and `pdf4tcl` command surfaces,
   verb by verb, with their exact error texts.
   ([AGENT-README.txt](https://github.com/ellisnet/CodeBrix.Platform.TclTk/blob/main/src/CodeBrix.Platform.TclTk.Extras/AGENT-README.txt))
-* `CodeBrix.Platform.TkCanvas.BsdLicenseForever` - the widget, canvas, layout, event and font APIs, the
-  XAML elements, the Tcl command bridge, and hosted versus headless operation.
-  ([AGENT-README.txt](https://github.com/ellisnet/CodeBrix.Platform.TclTk/blob/main/src/CodeBrix.Platform.TkCanvas/AGENT-README.txt))
-* `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` - the same, for the CodeBrix.GraphicsCore
-  flavour.
+* `CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever` - the widget, canvas, layout, event and font
+  APIs, the XAML elements, the Tcl command bridge, and hosted versus headless operation.
   ([AGENT-README.txt](https://github.com/ellisnet/CodeBrix.Platform.TclTk/blob/main/src/CodeBrix.Platform.TkCanvas.GraphicsCore/AGENT-README.txt))
 
 Additional sample code and usage examples are available in the test projects:
 
 * https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TclTk.Tests
 * https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TclTk.Extras.Tests
-* https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TkCanvas.Tests
+* https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TkCanvas.GraphicsCore.Tests
+  (its shared sources are in https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TkCanvas.Tests)
 
 ## License
 

@@ -62,7 +62,7 @@ public sealed class TkHostView : Grid
         _sink = new TkHostTextInputSink { Tree = _root.Tree };
         _root.Tree.InputSink = _sink;
 
-#if PLATFORM_CANVAS_ELEMENT
+#if GRAPHICSCORE
         _surface = new TkElementSurface(_root);
 #else
         _surface = new TkBitmapSurface(_root);
