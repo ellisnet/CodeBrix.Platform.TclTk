@@ -78,7 +78,7 @@
          CodeBrix.GraphicsCore platform package itself, such as CodeBrix.GraphicsCore.LinuxX64. No
          SkiaSharp package may be added to this project, directly or transitively. Keep the version
          the one the CodeBrix.Platform package below depends on. -->
-    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.358.139" />
+    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.361.30" />
     <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only. -->
     <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
     <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/).
