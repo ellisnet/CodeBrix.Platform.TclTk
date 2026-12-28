@@ -34,8 +34,10 @@ platform because nothing native is involved.
 
 The same toolkit on CodeBrix.GraphicsCore instead of SkiaSharp is the package
 CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever (its own
-AGENT-README): the identical API in the same namespaces. The two are EITHER/OR
-alternatives — an application references exactly one of them, never both. This
+AGENT-README): the same API in the same namespaces, with the Gfx* drawing types
+of CodeBrix.GraphicsCore in place of SkiaSharp's SK* types. The two are
+EITHER/OR alternatives — an application references exactly one of them, never
+both. This
 one is for the earlier CodeBrix.Platform packages, which draw with SkiaSharp
 themselves; it is not built or released with the others at present. A new
 application uses the GraphicsCore one.
@@ -1729,6 +1731,9 @@ FIDELITY NOTES / KNOWN EDGES
     COMMAND BRIDGE). The %k (keycode) and %N
     (keysym number) substitutions are not produced; scripts that compare
     them should fall back to %K, as portable Tk code does.
+  * grid without -row uses the next empty row, as in Tk. Its relative
+    placement characters ("-", "x" and "^" in place of a window) are not
+    supported: give -column, -columnspan and -rowspan instead.
   * Menus have no tear-off entry (Tk's default -tearoff 1 adds one at index
     0). Through the bridge a treeview's "heading" and "column" subcommands
     are accepted and ignored, so a Tcl-built treeview has no heading row

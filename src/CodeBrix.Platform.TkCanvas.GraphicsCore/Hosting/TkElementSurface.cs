@@ -18,12 +18,12 @@ namespace CodeBrix.Platform.TkCanvas.Hosting;
 /// This flavour's own surface; the SkiaSharp one draws on a TkBitmapSurface.
 /// </para>
 /// </summary>
-internal sealed class TkElementSurface : SKCanvasElement, ITkHostSurface
+internal sealed class TkElementSurface : GfxCanvasElement, ITkHostSurface
 {
     private readonly TkWindow _root;
 
     // The drawing commands of the last paint (no pixels).
-    private SKPicture _picture;
+    private GfxPicture _picture;
 
     /// <summary>Creates the surface.</summary>
     /// <param name="root">The root window of the tree to draw.</param>
@@ -55,7 +55,7 @@ internal sealed class TkElementSurface : SKCanvasElement, ITkHostSurface
     }
 
     /// <inheritdoc/>
-    protected override void RenderOverride(SKCanvas canvas, Size area)
+    protected override void RenderOverride(GfxCanvas canvas, Size area)
     {
         // A frame can fall between a change to the tree and the layout pass that
         // is queued for it, for example while a script runs one command after
@@ -63,11 +63,11 @@ internal sealed class TkElementSurface : SKCanvasElement, ITkHostSurface
         // once more; the layout pass always asks for a repaint when it is done.
         if (_picture == null || !_root.Tree.Scheduler.IsRelayoutPending)
         {
-            using (var recorder = new SKPictureRecorder())
+            using (var recorder = new GfxPictureRecorder())
             {
                 TkRenderer.Render(_root, recorder.BeginRecording(
-                        new SKRect(0, 0, (float)area.Width, (float)area.Height)));
-                SKPicture previous = _picture;
+                        new GfxRect(0, 0, (float)area.Width, (float)area.Height)));
+                GfxPicture previous = _picture;
                 _picture = recorder.EndRecording();
                 if (previous != null) { previous.Dispose(); }
             }

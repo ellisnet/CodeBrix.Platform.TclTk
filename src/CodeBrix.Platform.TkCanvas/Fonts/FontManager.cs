@@ -375,6 +375,24 @@ public sealed class FontManager
         return font;
     }
 
+#if GRAPHICSCORE
+    //CodeBrix.GraphicsCore names its types Gfx..., so the method is public under the matching name here;
+    //the SkiaSharp flavour's name stays as an internal forwarder, for the shared sources.
+
+    /// <summary>
+    /// Materializes the Skia font for a Tk font — the object the PAINTER
+    /// draws with and every measurement is taken from.
+    /// </summary>
+    /// <param name="font">The Tk font.</param>
+    /// <returns>A configured <see cref="GfxFont"/> (typefaces are cached).</returns>
+    public GfxFont GetGfxFont(TkFont font)
+    {
+        if (font == null) { throw new ArgumentNullException(nameof(font)); }
+        return MakeSkFont(GetChain(font).Primary, font);
+    }
+
+    internal SKFont GetSkFont(TkFont font) => GetGfxFont(font);
+#else
     /// <summary>
     /// Materializes the Skia font for a Tk font — the object the PAINTER
     /// draws with and every measurement is taken from.
@@ -386,6 +404,7 @@ public sealed class FontManager
         if (font == null) { throw new ArgumentNullException(nameof(font)); }
         return MakeSkFont(GetChain(font).Primary, font);
     }
+#endif
 
     /// <summary>
     /// Builds the Skia font for one face at a Tk font's size, applying the

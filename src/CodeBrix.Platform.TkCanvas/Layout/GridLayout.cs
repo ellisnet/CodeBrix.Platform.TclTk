@@ -216,6 +216,27 @@ public static class GridLayout
     }
 
     /// <summary>
+    /// The row Tk's <c>grid</c> command gives a window when no <c>-row</c> is
+    /// named: the one below the last row that content occupies. Rows that are
+    /// only configured (<c>grid rowconfigure</c>) do not count.
+    /// </summary>
+    /// <param name="container">The container window.</param>
+    /// <returns>The row index (0 for a container without gridded content).</returns>
+    internal static int NextEmptyRow(TkWindow container)
+    {
+        int row = 0;
+        GridContainerState state = container.GridContainer;
+        if (state != null)
+        {
+            foreach (GridContent content in state.Content)
+            {
+                row = Math.Max(row, content.Row + content.NumRows);
+            }
+        }
+        return row;
+    }
+
+    /// <summary>
     /// Reads the geometry-propagation flag of <paramref name="container"/> —
     /// the analogue of <c>grid propagate</c> with no value. Defaults to true.
     /// </summary>

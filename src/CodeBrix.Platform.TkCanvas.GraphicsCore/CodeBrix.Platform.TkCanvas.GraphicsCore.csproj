@@ -9,9 +9,10 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <!--
       GRAPHICSCORE selects the CodeBrix.GraphicsCore stack in the shared (linked) sources: their
-      SkiaSharp using directives switch to CodeBrix.GraphicsCore.Skia, which has the same SK* types
-      (the same names and members), and TkHostView draws on this project's own TkElementSurface.
-      Nothing else in the sources depends on it.
+      SkiaSharp using directives switch to CodeBrix.GraphicsCore.Skia, TkHostView draws on this
+      project's own TkElementSurface, and a public method named after a SkiaSharp type gets a Gfx
+      name. The shared sources name the drawing types as SkiaSharp does (SKCanvas); this project's
+      GraphicsCoreTypeAliases.cs maps those names to the CodeBrix.GraphicsCore types (GfxCanvas).
 
       TclTkExtraDefines: extra symbols for diagnostic builds only (e.g. PERFORMANCE_DIAGNOSIS
       via -p:TclTkExtraDefines=PERFORMANCE_DIAGNOSIS); empty for normal and shipped builds.
@@ -59,7 +60,7 @@
     copied - so there is one copy of that code in the repository.
 
     The one difference is what TkHostView draws on. This project's own Hosting/TkElementSurface.cs
-    is an SKCanvasElement of CodeBrix.Platform, which hands it the canvas of the window's own
+    is a GfxCanvasElement of CodeBrix.Platform, which hands it the canvas of the window's own
     renderer: the GPU when the window is drawn with it, no bitmap and no copy. The other flavour's
     Hosting/TkBitmapSurface.cs draws into a bitmap through the SkiaSharp XAML canvas, which this
     flavour does not have, so it is left out here.
@@ -78,15 +79,11 @@
          CodeBrix.GraphicsCore platform package itself, such as CodeBrix.GraphicsCore.LinuxX64. No
          SkiaSharp package may be added to this project, directly or transitively. Keep the version
          the one the CodeBrix.Platform package below depends on. -->
-    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.361.30" />
+    <PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="1.0.362.162" />
     <!-- CodeBrix.Imaging CORE (not .Drawing): decode/encode + raw pixel access only. -->
     <PackageReference Include="CodeBrix.Imaging.ApacheLicenseForever" Version="1.0.354.1340" />
-    <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/).
-
-         WHEN CODEBRIX.PLATFORM IS PUBLISHED: 1.0.360.254 is a local build that is not on nuget.org.
-         Change the version on the next line to the published one, and that same number in the
-         samples' project files, before this package is published. -->
-    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.360.254" />
+    <!-- The UI stack for the host-integration layer (Hosting/) and the XAML elements (Xaml/). -->
+    <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" Version="1.0.361.498" />
     <!-- THE font supply - see CodeBrix.Platform.TkCanvas.csproj for why these three, and why the
          RobotoMono package is the one that brings Noto Sans Mono. -->
     <PackageReference Include="CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever" Version="1.0.248.1223" />

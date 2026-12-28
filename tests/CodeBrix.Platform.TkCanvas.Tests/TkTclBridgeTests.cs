@@ -139,6 +139,55 @@ public class TkTclBridgeTests : IDisposable
         (a + b).Should().Be(640);
     }
 
+    /// <summary>
+    /// The row and column of windows gridded without a position. Every expected
+    /// value was read from <c>grid info</c> in real wish 8.6.16.
+    /// </summary>
+    [Theory]
+    [InlineData("grid .a .b; grid .c .d", ".a 0 0 .b 0 1 .c 1 0 .d 1 1")]
+    [InlineData("grid .a -row 3; grid .b .c", ".a 3 0 .b 4 0 .c 4 1")]
+    [InlineData("grid .a -column 1; grid .b -column 1", ".a 0 1 .b 1 1")]
+    [InlineData("grid .a -rowspan 2; grid .b", ".a 0 0 .b 2 0")]
+    [InlineData("grid .a .b -columnspan 2; grid .c .d", ".a 0 0 .b 0 2 .c 1 0 .d 1 1")]
+    [InlineData("grid .a .b -column 2", ".a 0 2 .b 0 2")]
+    [InlineData("grid .a; grid .b; grid .a -sticky w; grid .c", ".a 0 0 .b 1 0 .c 2 0")]
+    [InlineData("grid .a; grid .b; grid .c; grid .a .b", ".a 0 0 .b 1 0 .c 2 0")]
+    [InlineData("grid .a -columnspan 3 -column 1; grid .b .a .c", ".a 0 1 .b 1 0 .c 1 1")]
+    [InlineData("grid .a; grid .b; grid forget .b; grid .c", ".a 0 0 .c 1 0")]
+    [InlineData("grid rowconfigure . 5 -weight 1; grid .a; grid .b", ".a 0 0 .b 1 0")]
+    [InlineData("grid .a; grid .b -in .d; grid .c -in .d", ".a 0 0 .b 0 0 .c 1 0")]
+    public void Grid_without_a_position_uses_the_next_empty_row(string script, string expected)
+    {
+        //Arrange
+        Eval("foreach n {a b c d} {frame .$n}");
+
+        //Act
+        Eval(script);
+
+        //Assert
+        Eval("set result {}; foreach w {.a .b .c .d} { set i [grid info $w]; "
+                + "if {[llength $i] > 0} { lappend result $w [dict get $i -row] [dict get $i -column] } }; "
+                + "set result").Should().Be(expected);
+    }
+
+    /// <summary>
+    /// The result is a list of name/value pairs, so an empty value is written
+    /// as an empty list element (probed on real wish 8.6.16).
+    /// </summary>
+    [Fact]
+    public void Grid_info_writes_an_empty_sticky_as_an_empty_element()
+    {
+        //Arrange
+        Eval("frame .a");
+
+        //Act
+        Eval("grid .a");
+
+        //Assert
+        Eval("grid info .a").Should().EndWith("-sticky {}");
+        Eval("dict get [grid info .a] -sticky").Should().Be("");
+    }
+
     [Fact]
     public void Pack_forget_removes_the_window_from_layout()
     {

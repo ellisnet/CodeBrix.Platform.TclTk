@@ -32,8 +32,8 @@ byte-for-byte against real Tk 8.6.16 (wish) fixtures. Target: .NET 10 or
 later. The result looks and behaves like classic Tk identically on every
 platform because no native widget is involved.
 
-WHICH PACKAGE. The repository holds two flavours of this toolkit with the
-identical API, compiled from the same source files:
+WHICH PACKAGE. The repository holds two flavours of this toolkit with the same
+API apart from the drawing types, compiled from the same source files:
 
   CodeBrix.Platform.TkCanvas.GraphicsCore.BsdLicenseForever  (THIS ONE)
       draws with CodeBrix.GraphicsCore, like CodeBrix.Platform itself. The
@@ -45,9 +45,15 @@ identical API, compiled from the same source files:
 They are EITHER/OR alternatives: NEVER reference both from one application —
 they declare the same types in the same namespaces, and the compiler reports
 ambiguous types. The assembly names differ (this one is
-CodeBrix.Platform.TkCanvas.GraphicsCore); namespaces and type names do not,
-so moving between them changes the package reference and "using SkiaSharp;" /
-"using CodeBrix.GraphicsCore.Skia;", nothing else.
+CodeBrix.Platform.TkCanvas.GraphicsCore); the toolkit's namespaces and type
+names do not.
+
+COMING FROM CodeBrix.Platform.TkCanvas.BsdLicenseForever: replace the package,
+change "using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;", rename the
+SK... drawing types to Gfx... (SKCanvas -> GfxCanvas, SKColor -> GfxColor; the
+AGENT-README of CodeBrix.GraphicsCore has every rule), and FontManager's
+GetSkFont(...) to GetGfxFont(...). Code that names no drawing type, and Tcl
+code, needs only the package.
 
 INSTALLATION
 ============
@@ -80,8 +86,8 @@ NuGet dependencies you get transitively:
   * CodeBrix.Platform.TclTk.BsdLicenseForever          (the Tcl interpreter;
                                                         used by TkBootstrap
                                                         and TkTclBridge)
-  * CodeBrix.GraphicsCore.ApacheLicenseForever         (all drawing: Skia's
-                                                        SK* API)
+  * CodeBrix.GraphicsCore.ApacheLicenseForever         (all drawing: Skia,
+                                                        with Gfx* types)
   * CodeBrix.Imaging.ApacheLicenseForever              (GIF/PNG decode +
                                                         encode for photos)
   * CodeBrix.Platform.ApacheLicenseForever             (the UI stack for
@@ -110,10 +116,11 @@ Requirements: to show a TkHostView you need a CodeBrix.Platform application
 with exactly one platform head package (for example
 CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever for the Linux desktop,
 X11 and Wayland) — see MINIMUM VIABLE PROJECT. Headless/offscreen use (render
-into any SKCanvas, drive input synthetically) never touches the UI stack at
-runtime. Do not add a SkiaSharp package for this toolkit's sake: its SK* types
-are the ones in CodeBrix.GraphicsCore.Skia, and a SkiaSharp.SKCanvas is not one
-of them. (The two libraries can be loaded side by side in one process.)
+into any GfxCanvas, drive input synthetically) never touches the UI stack at
+runtime. Do not add a SkiaSharp package for this toolkit's sake: its drawing
+types are the Gfx* types of CodeBrix.GraphicsCore.Skia, and a SkiaSharp canvas
+is not one of them. (The two libraries can be loaded side by side in one
+process.)
 
 The PackageId carries a license suffix; the code namespace does not.
 
@@ -166,7 +173,7 @@ KEY NAMESPACES / USINGS
                                                  // ITkFileDialogProvider
     using CodeBrix.Platform.TclTk._Components.Public;  // Interpreter, Result,
                                                        // ReturnCode (bridge)
-    using CodeBrix.GraphicsCore.Skia;            // SKCanvas, SKColor, SKRectI
+    using CodeBrix.GraphicsCore.Skia;            // GfxCanvas, GfxColor, GfxRectI
 
 TWO WAYS TO BUILD THE UI (both fully supported; they mix freely)
 ================================================================
@@ -232,12 +239,12 @@ host-resize pipeline (root geometry follows the control; pack/grid re-run;
 overlays re-clamp).
 
 TkHostView draws straight on the canvas of the window's own renderer (it holds
-an SKCanvasElement of CodeBrix.Platform): on the GPU when the window is drawn
+a GfxCanvasElement of CodeBrix.Platform): on the GPU when the window is drawn
 with it, on the CPU when it is not, with no bitmap in between and no copy.
 Invalidate() therefore asks for the window's next frame. A frame that falls
 between a change to the tree and the layout pass queued for it shows the last
 finished picture again, never a half-changed tree. Headless drawing (TkRenderer)
-goes to whatever SKCanvas you pass.
+goes to whatever GfxCanvas you pass.
 
 WINDOWS — TkWindow, TkLayout (Windowing)
 ----------------------------------------
@@ -330,8 +337,8 @@ WIDGETS — the shared contract (Widgets)
         string ClassName { get; }
         WidgetOptions Options { get; }
         void Measure()                     natural size -> Window.SetRequestedSize
-        void Paint(SKCanvas canvas)        (0,0) = the window's top-left
-        bool HitTest(SKPoint point)        window-relative refinement
+        void Paint(GfxCanvas canvas)       (0,0) = the window's top-left
+        bool HitTest(GfxPoint point)       window-relative refinement
         void Configure(IReadOnlyDictionary<string, string> options)
 
     public abstract class WidgetBase : IWidget
@@ -445,7 +452,7 @@ WIDGETS — the classes (all constructors take the owning TkWindow)
         void SetOpen(string id, bool open)
         IReadOnlyList<string> VisibleItems()
         string ItemAt(int y)
-        SKRectI? BBox(string id, int column = -1)
+        GfxRectI? BBox(string id, int column = -1)
             the row (column -1) or one cell (0 = the #0 tree column, c = the
             c-th value column) in window coordinates; null when the item is
             not visible (closed ancestor, scrolled above the view, or starting
@@ -524,7 +531,7 @@ THE CANVAS — CanvasWidget and the item model (Canvas)
         void AddTagToItems(string tag, IEnumerable<ICanvasItem> items)
         void RaiseItems(string tagOrId, string aboveThis = null)
         void LowerItems(string tagOrId, string belowThis = null)
-        SKRectI? BBox(params string[] tagOrIds)
+        GfxRectI? BBox(params string[] tagOrIds)
         void Move(string tagOrId, double dx, double dy)
         void MoveTo(string tagOrId, double? x, double? y)
         void ScaleItems(string tagOrId, double originX, double originY,
@@ -554,9 +561,9 @@ order: "all", then the item's tags in order, then the item id.
 
     public interface ICanvasItem
         int Id; string TypeName; IReadOnlyList<string> Tags
-        WidgetOptions Options; SKRectI Bounds
-        bool HitTest(SKPoint point, double halo)
-        void Paint(SKCanvas canvas)
+        WidgetOptions Options; GfxRectI Bounds
+        bool HitTest(GfxPoint point, double halo)
+        void Paint(GfxCanvas canvas)
         void Configure(IReadOnlyDictionary<string, string> options)
         IReadOnlyList<double> GetCoords()
         void SetCoords(IReadOnlyList<double> coords)
@@ -602,7 +609,7 @@ through FindWithTag/Items and cast):
                                 control is deferred (no-op)
 
     public static class TkColor
-        static bool TryParse(string text, out SKColor color)
+        static bool TryParse(string text, out GfxColor color)
             #RGB/#RRGGBB/#RRRRGGGGBBBB, the X11/Tk color names, gray0..gray100.
             Returns false for ""/null (Tk's "no color" = not drawn); unknown
             names resolve to black and return true.
@@ -728,10 +735,10 @@ FONTS (Fonts)
                                                 ?styles?}", "-family ... -size
                                                 ...", or an X core font name
                                                 (mapped to the default)
-        SKFont GetSkFont(TkFont font)
+        GfxFont GetGfxFont(TkFont font)
         int Measure(TkFont font, string text)   ("font measure", pixels)
-        void DrawText(SKCanvas canvas, string text, float x, float baseline,
-                      TkFont font, SKPaint paint)   THE painter entry point:
+        void DrawText(GfxCanvas canvas, string text, float x, float baseline,
+                      TkFont font, GfxPaint paint)   THE painter entry point:
                                                  whole-pixel glyph grid +
                                                  per-glyph fallback chain
         bool HasGlyph(TkFont font, int codepoint)   false => renders as tofu
@@ -846,14 +853,14 @@ FONTS (Fonts)
     'M'=9, 'i'=7, '@'=10, and the text widget's column grid collapses. Unhinted,
     every glyph is the design advance. It also puts Windows, Linux and macOS on
     the same advances instead of one rasterizer's opinion.
-  * BOLD comes off the variable font's "wght" axis (SKTypeface.Clone), NOT from
+  * BOLD comes off the variable font's "wght" axis (GfxTypeface.Clone), NOT from
     a second file: the static weight instances are pruned on platforms without
     font-manifest support. For the monospace face the advance is identical at
     every weight, so the column grid is safe. ITALIC is synthesised with
-    SKFont.SkewX — none of the packaged faces carries an italic axis — which
+    GfxFont.SkewX — none of the packaged faces carries an italic axis — which
     shears outlines without touching advances.
   * Metrics(...).IsFixed MEASURES a spread of glyphs; it does not report
-    SKTypeface.IsFixedPitch. That flag is unreliable: the same Noto Sans Mono
+    GfxTypeface.IsFixedPitch. That flag is unreliable: the same Noto Sans Mono
     reports fixed-pitch via fontconfig and NOT fixed-pitch loaded from a file.
   * DELIVERY: buildTransitive/net10.0/*.targets copies the package's .ttf files
     to <app base>/CodeBrix.Platform.Fonts.<Name>/Fonts/ — the same layout a
@@ -886,7 +893,7 @@ IMAGES (Images)
         void WriteFile(string path, string format, int fromX1, int fromY1,
                        int fromX2, int fromY2)              "png"/"gif"
         string GetPixelText(int x, int y); string Data()
-        void Draw(SKCanvas canvas, float x, float y)
+        void Draw(GfxCanvas canvas, float x, float y)
         string Execute(IReadOnlyList<string> words)
                                                 blank cget configure copy data
                                                 get put read redither
@@ -919,7 +926,7 @@ MENUS (Menus)
         MenuEntry AddCheckbutton(string label, Action command = null)
         MenuEntry AddRadiobutton(string label, Action command = null)
         void RemoveEntries(int first, int last)
-        int EntryIndexAt(int x, int y); SKRectI EntryRect(int index)
+        int EntryIndexAt(int x, int y); GfxRectI EntryRect(int index)
         void Invoke(int index)
         options: -type -font (+ shared)
     public sealed class MenuManager             (tree.Menus)
@@ -973,7 +980,7 @@ OVERLAY TOPLEVELS AND DIALOGS (Overlay, Dialogs)
         int MinWidth, MinHeight (1 by default); int? MaxWidth, MaxHeight (null = root size)
         int? GeometryWidth, GeometryHeight, GeometryX, GeometryY
         int BorderWidth; int TitleBarHeight
-        SKRectI FrameRect; SKRectI TitleBarRect; SKRectI CloseBoxRect
+        GfxRectI FrameRect; GfxRectI TitleBarRect; GfxRectI CloseBoxRect
     public sealed class MessageDialogOptions
         string Type = "ok"        ok okcancel yesno yesnocancel retrycancel
                                   abortretryignore
@@ -999,7 +1006,7 @@ THEMING, OPTION DATABASE, ttk::style (Theming)
         ButtonForeground, ScrollbarBackground, CanvasBackground,
         DialogInfoAccent, DialogWarningAccent, DialogErrorAccent.
         Unset properties keep their classic values.
-        static SKColor Color(string spec)
+        static GfxColor Color(string spec)
         static TkTheme CreateClassic(); static TkTheme CreateBisque()
         static TkTheme FromPalette(IReadOnlyList<string> args)   (tk_setPalette)
         static Dictionary<string, string> DerivePalette(IReadOnlyList<string> args)
@@ -1108,18 +1115,18 @@ CLIPBOARD (Clipboard)
 RENDERING (Rendering)
 ---------------------
     public static class TkRenderer
-        static void Render(TkWindow root, SKCanvas canvas)
+        static void Render(TkWindow root, GfxCanvas canvas)
             clears to Theme.StageBackground, paints the whole tree with
             (0,0) at the root's top-left
-        static void RenderWindow(TkWindow window, SKCanvas canvas)
+        static void RenderWindow(TkWindow window, GfxCanvas canvas)
             one subtree with (0,0) at that window's top-left
     public enum Relief { Flat, Raised, Sunken, Groove, Ridge, Solid }
     public static class ReliefPainter           (the shared 3D border primitive)
         static Relief Parse(string text)
-        static SKColor LightShadow(SKColor background)
-        static SKColor DarkShadow(SKColor background)
-        static void DrawBorder(SKCanvas canvas, SKRect rect, int borderWidth,
-                               Relief relief, SKColor background)
+        static GfxColor LightShadow(GfxColor background)
+        static GfxColor DarkShadow(GfxColor background)
+        static void DrawBorder(GfxCanvas canvas, GfxRect rect, int borderWidth,
+                               Relief relief, GfxColor background)
 
 THE Tcl COMMAND BRIDGE (TkBootstrap, Tcl)
 -----------------------------------------
@@ -1475,7 +1482,7 @@ properties, GetEntryText and AppendOutputLine), not a toolkit type:
     }
     var line = (LineItem)canvas.Items[1];
     Console.WriteLine(line.Arrow);            // ArrowStyle.Last
-    Console.WriteLine(canvas.BBox("all"));    // SKRectI? — Tk's bbox math
+    Console.WriteLine(canvas.BBox("all"));    // GfxRectI? — Tk's bbox math
     canvas.Move("box", 10, 5);
     canvas.BindItem("box", "<ButtonPress-1>", e =>
     {
@@ -1561,11 +1568,11 @@ with SetForcedSize, and call interpreter.EvaluateScript directly.
     PackLayout.Configure(w, new PackOptions { Side = Side.Top });
     TkLayout.Update(root);
 
-    using (var surface = SKSurface.Create(new SKImageInfo(320, 200)))
+    using (var surface = GfxSurface.Create(new GfxImageInfo(320, 200)))
     {
         TkRenderer.Render(root, surface.Canvas);
-        using (SKImage image = surface.Snapshot())
-        using (SKData png = image.Encode(SKEncodedImageFormat.Png, 100))
+        using (GfxImage image = surface.Snapshot())
+        using (GfxData png = image.Encode(GfxEncodedImageFormat.Png, 100))
         {
             System.IO.File.WriteAllBytes("tk.png", png.ToArray());
         }
@@ -1672,7 +1679,7 @@ PERFORMANCE TIPS
   * The canvas keeps a display list; FindWithTag/FindArea/FindClosest are
     linear scans like Tk's. Tag a small set of items and query by tag
     rather than "all" in per-pointer-move handlers.
-  * Text-item and text-widget measurement goes through one SKFont per TkFont
+  * Text-item and text-widget measurement goes through one GfxFont per TkFont
     (cached in FontManager); use named fonts (CreateNamed) shared across
     widgets instead of parsing descriptors per item.
   * When driving the interpreter through the bridge, hosted mode marshals
@@ -1765,6 +1772,9 @@ FIDELITY NOTES / KNOWN EDGES
     COMMAND BRIDGE). The %k (keycode) and %N
     (keysym number) substitutions are not produced; scripts that compare
     them should fall back to %K, as portable Tk code does.
+  * grid without -row uses the next empty row, as in Tk. Its relative
+    placement characters ("-", "x" and "^" in place of a window) are not
+    supported: give -column, -columnspan and -rowspan instead.
   * Menus have no tear-off entry (Tk's default -tearoff 1 adds one at index
     0). Through the bridge a treeview's "heading" and "column" subcommands
     are accepted and ignored, so a Tcl-built treeview has no heading row
@@ -1772,7 +1782,7 @@ FIDELITY NOTES / KNOWN EDGES
 
 HEADLESS / CUSTOM HOSTS
 =======================
-Everything except Hosting/ runs without a UI: render into any SKCanvas via
+Everything except Hosting/ runs without a UI: render into any GfxCanvas via
 TkRenderer.Render(root, canvas) (or RenderWindow for one subtree), drive
 input with tree.PointerEvent/KeyEvent/VirtualEvent, pump with
 tree.Scheduler.UpdateIdleTasks()/Update(), and swap the clock with
@@ -1788,7 +1798,8 @@ WORKING EXAMPLES ON GITHUB
 ==========================
 The sample applications use this flavour. The tests are this package's too: their
 sources, in the folder of the last entry, name both Skia namespaces behind an
-#if (this package's is the GRAPHICSCORE branch) and are compiled for it by
+#if (this package's is the GRAPHICSCORE branch) and write the drawing types with
+SkiaSharp's names (SKCanvas for GfxCanvas); they are compiled for this package by
 https://github.com/ellisnet/CodeBrix.Platform.TclTk/tree/main/tests/CodeBrix.Platform.TkCanvas.GraphicsCore.Tests
 
   * A complete application — the unmodified DRAKON Editor Tcl booted on the

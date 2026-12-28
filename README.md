@@ -44,8 +44,9 @@ both if you want both.
 
 This repository also holds the project of a second flavour of the toolkit,
 `CodeBrix.Platform.TkCanvas.BsdLicenseForever`, for CodeBrix.Platform packages that draw with SkiaSharp. It
-has the same API in the same namespaces and is not built with the others; an application references one
-flavour, never both.
+has the same API in the same namespaces, except that its drawing types are SkiaSharp's (`SKCanvas`) and not
+those of CodeBrix.GraphicsCore (`GfxCanvas`), and it is not built with the others; an application
+references one flavour, never both.
 
 Note that the NuGet package IDs and the namespaces are different - the license suffix is part of the
 package ID only, and there is no package named plain `CodeBrix.Platform.TclTk`:
@@ -81,7 +82,7 @@ project:
 
 To put a Tk user interface on screen, an application also needs exactly one CodeBrix.Platform platform head
 package (for example the Linux head), which brings the native libraries of CodeBrix.GraphicsCore with it.
-Headless and offscreen use - rendering into any `SKCanvas` and driving input synthetically - needs no head,
+Headless and offscreen use - rendering into any `GfxCanvas` and driving input synthetically - needs no head,
 but it does need the CodeBrix.GraphicsCore platform package for each platform it runs on, such as
 `CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever`.
 

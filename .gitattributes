@@ -1,0 +1,45 @@
+# ==============================================================================
+# .gitattributes (repository root)
+# ==============================================================================
+#
+# ORDER MATTERS: git applies the LAST matching line, so the general rules come
+# first and the more specific rules come after them.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Everything: LF on every platform. A Windows checkout with core.autocrlf=true
+# would otherwise rewrite every text file to CRLF, and the test fixtures,
+# scripts and docs would then differ from what the tools here produce.
+# ------------------------------------------------------------------------------
+* text=auto eol=lf
+
+# Never touched by newline translation, wherever they live.
+*.png    binary
+*.gif    binary
+*.jpg    binary
+*.jpeg   binary
+*.tiff   binary
+*.ico    binary
+*.ttf    binary
+*.otf    binary
+*.pdf    binary
+*.docx   binary
+*.odg    binary
+*.drn    binary
+*.exe    binary
+*.class  binary
+*.dll    binary
+*.pdb    binary
+*.so     binary
+*.dylib  binary
+*.nupkg  binary
+*.zip    binary
+
+# ------------------------------------------------------------------------------
+# Ported and vendored sources: committed with the line endings of their
+# upstream, which are CRLF or mixed in many files. No line-ending conversion of
+# any kind is applied, so they stay byte for byte as they are committed.
+# ------------------------------------------------------------------------------
+src/CodeBrix.Platform.TclTk/**                              -text
+samples/DRAKON.Brix/examples/**                             -text
+samples/DRAKON.Brix/src/DRAKON.Brix.Core/Assets/drakon/**   -text

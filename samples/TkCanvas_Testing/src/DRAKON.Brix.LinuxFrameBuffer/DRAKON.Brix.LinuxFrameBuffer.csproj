@@ -21,6 +21,6 @@
 
   <!-- EXACTLY ONE platform head package; all other packages come from DRAKON.Brix.Core -->
   <ItemGroup>
-    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever" Version="1.0.360.254" />
+    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever" Version="1.0.361.498" />
   </ItemGroup>
 </Project>

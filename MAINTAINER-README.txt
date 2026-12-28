@@ -34,21 +34,36 @@ TKCANVAS PROJECTS below.
 TWO FLAVOURS OF TKCANVAS, ONE SET OF SOURCES. The GraphicsCore project has
 the sources of src/CodeBrix.Platform.TkCanvas LINKED into it (never copied)
 and compiles them with the GRAPHICSCORE symbol, which switches their
-"using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;" — the same SK* API —
-and selects the surface TkHostView paints on, and nothing else.
+"using SkiaSharp;" to "using CodeBrix.GraphicsCore.Skia;", selects the surface
+TkHostView paints on, and gives a public member named after a SkiaSharp type its
+Gfx name (next paragraph).
 A new file that names SK* types needs the same #if GRAPHICSCORE using block
 as its neighbours; never write a type as SkiaSharp.SKxxx. The project's own
-source, in Hosting/, is that surface (next paragraph). The test
-projects are paired the same way. A change to the shared files is a change to
-BOTH packages.
+source, in Hosting/, is that surface. The test projects are paired the same
+way. A change to the shared files is a change to BOTH packages.
+
+NAMES IN THE SHARED FILES. The same types are SK... in SkiaSharp and Gfx... in
+CodeBrix.GraphicsCore. Shared files are written with SkiaSharp's names, and
+GraphicsCoreTypeAliases.cs in the GraphicsCore project, and another in its test
+project, map each name to the CodeBrix.GraphicsCore type:
+  * A shared file that starts to use another SK* type needs one more alias
+    line. Keep the lists to the names in use.
+  * Files that belong to the GraphicsCore projects alone use the Gfx names.
+  * A public member named after a SkiaSharp type is public under its Gfx name
+    in the GraphicsCore flavour, with an internal forwarder under the SkiaSharp
+    name for the shared callers (FontManager.GetSkFont / GetGfxFont). A test
+    fails if a public name with SK in it comes back.
+  * The rename tool of the CodeBrix.GraphicsCore repository (tools/gfx-rename)
+    leaves the shared files and the alias files alone, but not the text about
+    SkiaSharp's names in the documents: read what it changes there.
 
 WHAT TkHostView PAINTS ON is behind the internal ITkHostSurface (shared
 Hosting/): a XAML element that draws the tree, and an Invalidate. The surface
 applies the display scale where its canvas needs it, never the host. Nothing
 may rely on the picture being drawn when Invalidate returns.
 Each flavour has its own implementation:
-  * GraphicsCore: TkElementSurface (that project's Hosting/), an
-    SKCanvasElement of CodeBrix.Platform, which hands it the canvas of the
+  * GraphicsCore: TkElementSurface (that project's Hosting/), a
+    GfxCanvasElement of CodeBrix.Platform, which hands it the canvas of the
     window's own renderer — the GPU where the window is drawn with it, no
     bitmap and no copy, drawn with the next frame. While a layout pass is
     waiting it shows its last picture again instead of a half-changed tree.
@@ -76,8 +91,8 @@ REPOSITORY LAYOUT
                                      projects under /Tests/ (see the note on
                                      the commented-out pair above), and the
                                      "Solution Items" folder — the authored docs
-                                     plus the build config: .gitignore,
-                                     AGENT-README.txt, EXTRAS-README.txt,
+                                     plus the build config: .gitattributes,
+                                     .gitignore, AGENT-README.txt, EXTRAS-README.txt,
                                      global.json, icon-codebrix-128.png, LICENSE,
                                      LICENSE-MODIFICATIONS.txt, MAINTAINER-README.txt,
                                      README-INDEX.txt, README.md,
@@ -102,8 +117,9 @@ REPOSITORY LAYOUT
                                      Widgets/, Windowing/, Xaml/, Tcl/ (the
                                      command bridge), Theming, Fonts, Images
     src/CodeBrix.Platform.TkCanvas.GraphicsCore/  the GraphicsCore flavour:
-                                     project file, AGENT-README.txt and its
-                                     own Hosting/ folder; the rest is linked
+                                     project file, AGENT-README.txt, the
+                                     type aliases and its own Hosting/
+                                     folder; the rest is linked
     tests/CodeBrix.Platform.TclTk.Tests/         interpreter tests
     tests/CodeBrix.Platform.TclTk.Extras.Tests/  sqlite3 / pdf4tcl / .drn
                                      compatibility tests; Assets/ holds
@@ -391,7 +407,8 @@ CODING CONVENTIONS
   * Nullable reference types are OFF in .TclTk, .Extras and .TkCanvas (no
     "#nullable enable", no "?" on reference types, no null-forgiveness
     "!").
-  * No global usings; usings are explicit and at the top of each file.
+  * No global usings; usings are explicit and at the top of each file. The
+    one exception is the two GraphicsCoreTypeAliases.cs files.
   * Sanctioned deviations in the PORTED interpreter only (documented; do
     not imitate in new code): XML docs off + NoWarn 1591 and the
     obsolete-API families, upstream block-scoped namespaces, per-file

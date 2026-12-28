@@ -281,7 +281,7 @@ internal static class GeometryCommands
                     "-pady", info.PadTop.ToString(CultureInfo.InvariantCulture),
                     "-sticky", StickyString(info.Sticky),
                 };
-                return string.Join(" ", parts);
+                return TclString.JoinList(parts);
             }
 
             case "anchor":
@@ -314,18 +314,21 @@ internal static class GeometryCommands
 
         Dictionary<string, string> optionWords = BridgeRegistrar.ParseOptionPairs(words, index);
 
-        int column = 0;
+        // Tk's defaults for a window without a position: all windows of one
+        // command share the next empty row, and advance column by column. A
+        // window that is already gridded keeps its place.
+        string inWord;
+        TkWindow container = optionWords.TryGetValue("-in", out inWord)
+            ? ctx.ResolveWindow(inWord)
+            : windows[0].Parent;
+        int defaultRow = container != null ? GridLayout.NextEmptyRow(container) : 0;
+        int defaultColumn = 0;
         foreach (TkWindow window in windows)
         {
-            GridOptions options = window.ManagedBy == GridManager.Instance && window.Container != null
+            bool placed = window.ManagedBy == GridManager.Instance && window.Container != null;
+            GridOptions options = placed
                 ? GridLayout.Info(window)
-                : new GridOptions();
-
-            // Multiple windows on one grid line advance column by column (Tk's shorthand).
-            if (windows.Count > 1 && !optionWords.ContainsKey("-column"))
-            {
-                options.Column = column;
-            }
+                : new GridOptions { Row = defaultRow, Column = defaultColumn };
 
             foreach (KeyValuePair<string, string> pair in optionWords)
             {
@@ -333,7 +336,7 @@ internal static class GeometryCommands
             }
 
             GridLayout.Configure(window, options);
-            column++;
+            if (!placed) { defaultColumn += options.ColumnSpan; }
         }
 
         return "";
